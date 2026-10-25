@@ -7,6 +7,8 @@
 
 import Foundation
 
+// Number formatters follow the device locale (grouping and decimal separators), like the
+// currency amounts: 1,234.5 BTC in en_US, 1.234,5 BTC in de_DE.
 struct Formatters {
     
     static func formatCurrency(value: Double, currencyCode: String, fractionDigits: Int = 2) -> String {
@@ -72,7 +74,6 @@ struct Formatters {
     static func formatAmount(_ value: Int) -> String {
         let formatter = NumberFormatter()
         formatter.numberStyle = .decimal
-        formatter.groupingSeparator = "."
         return formatter.string(from: NSNumber(value: value)) ?? "\(value)"
     }
     
@@ -85,8 +86,6 @@ struct Formatters {
         formatter.numberStyle = .decimal
         formatter.maximumFractionDigits = 8
         formatter.minimumFractionDigits = 2
-        formatter.groupingSeparator = "."
-        formatter.decimalSeparator = ","
         return (formatter.string(from: NSNumber(value: value)) ?? "\(value)") + " BTC"
     }
     
@@ -95,8 +94,6 @@ struct Formatters {
         formatter.numberStyle = .decimal
         formatter.maximumFractionDigits = 2
         formatter.minimumFractionDigits = 2
-        formatter.groupingSeparator = "."
-        formatter.decimalSeparator = ","
         return (formatter.string(from: NSNumber(value: value)) ?? "\(value)") + " BTC"
     }
     
