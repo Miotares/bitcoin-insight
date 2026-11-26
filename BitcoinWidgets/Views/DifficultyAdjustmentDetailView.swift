@@ -72,7 +72,7 @@ var body: some View {
                             Text("Change")
                                 .font(.body)
                             Spacer()
-                            Text(String(format: "%.2f %%", (adjustments.first?.change ?? 0) * 100))
+                            Text(Formatters.formatDecimal((adjustments.first?.change ?? 0) * 100, fractionDigits: 2) + " %")
                                 .font(.headline)
                         }
                         .padding(.vertical, 12)

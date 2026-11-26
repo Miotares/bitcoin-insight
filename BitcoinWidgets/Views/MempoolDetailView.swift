@@ -60,7 +60,7 @@ struct MempoolDetailView: View {
                             
                             DetailStatCard(
                                 title: "Blocks to Clear",
-                                value: String(format: "%.1f", Double(mempool.vsize) / 1_000_000.0)
+                                value: Formatters.formatDecimal(Double(mempool.vsize) / 1_000_000.0, fractionDigits: 1)
                             )
                             
                             DetailStatCard(

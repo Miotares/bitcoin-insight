@@ -50,7 +50,7 @@ struct CirculatingSupplyDetailView: View {
                         
                         DetailStatCard(
                             title: "Percentage Mined",
-                            value: String(format: "%.4f%%", percentMined)
+                            value: Formatters.formatPercent(percentMined, fractionDigits: 4)
                         )
                         
                         DetailStatCard(

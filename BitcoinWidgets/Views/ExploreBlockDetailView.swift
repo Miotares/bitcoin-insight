@@ -153,7 +153,7 @@ struct ExploreBlockDetailView: View {
                 }
                 KeyValueRow(title: "Block Reward", value: Formatters.formatBTC(Double(block.reward) / 100_000_000.0))
                 Divider()
-                KeyValueRow(title: "Total Volume", value: String(format: "%.2f BTC", Double(block.total_out) / 100_000_000.0))
+                KeyValueRow(title: "Total Volume", value: Formatters.formatLightningBTC(Double(block.total_out) / 100_000_000.0))
                 Divider()
                 KeyValueRow(title: "Total Fees", value: Formatters.formatBTC(Double(block.totalFees) / 100_000_000.0))
                 if let median = block.medianFee {
@@ -290,7 +290,7 @@ private struct BlockTxRow: View {
                     .foregroundStyle(tx.isCoinbase ? Color.bitcoinOrange : .primary)
                     .lineLimit(1)
                 if !tx.isCoinbase, tx.fee != nil {
-                    Text(String(format: "%.1f sat/vB", tx.feeRate))
+                    Text(Formatters.formatDecimal(tx.feeRate, fractionDigits: 1) + " sat/vB")
                         .font(.caption2).foregroundStyle(.tertiary)
                 }
             }

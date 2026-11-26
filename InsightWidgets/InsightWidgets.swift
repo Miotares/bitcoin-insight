@@ -36,12 +36,18 @@ enum WidgetFormat {
     /// tier into a nonsensical "1122.6M".
     static func priceCompact(_ value: Double) -> String {
         switch value {
-        case 1_000_000_000_000...: return String(format: "%.1fT", value / 1_000_000_000_000)
-        case 1_000_000_000...:     return String(format: "%.1fB", value / 1_000_000_000)
-        case 1_000_000...:         return String(format: "%.1fM", value / 1_000_000)
-        case 1_000...:             return String(format: "%.0fK", value / 1_000)
+        case 1_000_000_000_000...: return decimal(value / 1_000_000_000_000, digits: 1) + "T"
+        case 1_000_000_000...:     return decimal(value / 1_000_000_000, digits: 1) + "B"
+        case 1_000_000...:         return decimal(value / 1_000_000, digits: 1) + "M"
+        case 1_000...:             return decimal(value / 1_000, digits: 0) + "K"
         default:                   return String(Int(value))
         }
+    }
+
+    /// Decimal with fixed fraction digits in the device locale (1.5 in en_US, 1,5 in de_DE),
+    /// matching `number` and the app's Formatters instead of `String(format:)`'s fixed ".".
+    static func decimal(_ value: Double, digits: Int) -> String {
+        value.formatted(.number.precision(.fractionLength(digits)).grouping(.never))
     }
 
     static func number(_ value: Int) -> String {
@@ -56,17 +62,17 @@ enum WidgetFormat {
         let units = ["H/s", "KH/s", "MH/s", "GH/s", "TH/s", "PH/s", "EH/s", "ZH/s"]
         var v = hps, i = 0
         while v >= 1000 && i < units.count - 1 { v /= 1000; i += 1 }
-        return String(format: "%.0f %@", v, units[i])
+        return "\(decimal(v, digits: 0)) \(units[i])"
     }
 
     static func difficulty(_ d: Double) -> String {
-        if d >= 1e12 { return String(format: "%.1f T", d / 1e12) }
-        if d >= 1e9  { return String(format: "%.1f G", d / 1e9) }
+        if d >= 1e12 { return decimal(d / 1e12, digits: 1) + " T" }
+        if d >= 1e9  { return decimal(d / 1e9, digits: 1) + " G" }
         return number(Int(d))
     }
 
     static func btc(_ sats: Int) -> String {
-        String(format: "%.0f BTC", Double(sats) / 100_000_000)
+        number(Int((Double(sats) / 100_000_000).rounded())) + " BTC"
     }
 }
 

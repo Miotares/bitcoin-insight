@@ -403,7 +403,7 @@ struct CirculatingSupplyWidget: View {
                 Text(Formatters.formatAmount(Int(supply)) + " BTC")
                     .font(.caption).fontWeight(.bold).contentTransition(.numericText())
                 Spacer()
-                Text(String(format: "%.2f%%", percent))
+                Text(Formatters.formatPercent(percent))
                     .font(.caption).fontWeight(.bold)
                     .foregroundStyle(Theme.Accent.brand).contentTransition(.numericText())
             }
@@ -428,7 +428,7 @@ struct HalvingCard: View {
                     Text("\(Formatters.formatAmount(blocksRemaining)) blocks left")
                         .font(.caption).fontWeight(.bold).contentTransition(.numericText())
                     Spacer()
-                    Text(String(format: "%.2f%%", progress * 100))
+                    Text(Formatters.formatPercent(progress * 100))
                         .font(.caption).fontWeight(.bold)
                         .foregroundStyle(Theme.Accent.brand).contentTransition(.numericText())
                 }

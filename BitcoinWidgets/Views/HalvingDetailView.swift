@@ -164,7 +164,7 @@ struct HalvingDetailView: View {
                             Text("Inflation Rate")
                                 .foregroundStyle(.secondary)
                             Spacer()
-                            Text(String(format: "%.2f%%", currentInflationRate))
+                            Text(Formatters.formatPercent(currentInflationRate))
                                 .fontWeight(.bold)
                         }
                         .padding()

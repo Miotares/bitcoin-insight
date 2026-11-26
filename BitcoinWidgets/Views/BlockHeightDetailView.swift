@@ -236,7 +236,7 @@ struct BlockHeightDetailView: View {
                                 Spacer()
                                 // Round to 2 decimal places as requested
                                 let btcVolume = Double(block.total_out) / 100_000_000.0
-                                Text(String(format: "%.2f BTC", btcVolume)) 
+                                Text(Formatters.formatLightningBTC(btcVolume)) 
                                     .fontWeight(.bold)
                                     .monospacedDigit()
                             }
@@ -294,7 +294,7 @@ struct BlockHeightDetailView: View {
                                 Spacer()
                                 let subsidy = Double(block.reward - block.totalFees)
                                 let ratio = subsidy > 0 ? (Double(block.totalFees) / subsidy) * 100 : 0
-                                Text(String(format: "%.2f%%", ratio))
+                                Text(Formatters.formatPercent(ratio))
                                     .fontWeight(.bold)
                                     .monospacedDigit()
                             }

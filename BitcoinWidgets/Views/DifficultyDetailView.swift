@@ -55,7 +55,7 @@ struct DifficultyDetailView: View {
                             
                             DetailStatCard(
                                 title: "Period Progress",
-                                value: String(format: "%.1f%%", data.progressPercent)
+                                value: Formatters.formatPercent(data.progressPercent, fractionDigits: 1)
                             )
                         }
                         .padding(.horizontal)
@@ -76,7 +76,7 @@ struct DifficultyDetailView: View {
                                 Text("Previous Retarget")
                                     .foregroundStyle(.secondary)
                                 Spacer()
-                                Text(String(format: "%.2f%%", data.previousRetarget))
+                                Text(Formatters.formatPercent(data.previousRetarget))
                                      .fontWeight(.bold)
                             }
                             .padding()

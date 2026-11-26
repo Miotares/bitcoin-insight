@@ -124,7 +124,7 @@ struct ExploreTxDetailView: View {
             Divider()
             if let fee = tx.fee {
                 KeyValueRow(title: "Fee", value: Formatters.formatSats(fee))
-                KeyValueRow(title: "Fee rate", value: String(format: "%.1f sat/vB", tx.feeRate), valueColor: feeColor(tx.feeRate))
+                KeyValueRow(title: "Fee rate", value: Formatters.formatDecimal(tx.feeRate, fractionDigits: 1) + " sat/vB", valueColor: feeColor(tx.feeRate))
                 Divider()
             }
             KeyValueRow(title: "Size", value: "\(Formatters.formatAmount(tx.size)) B")

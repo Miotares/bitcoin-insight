@@ -7,8 +7,9 @@
 
 import Foundation
 
-// Number formatters follow the device locale (grouping and decimal separators), like the
-// currency amounts: 1,234.5 BTC in en_US, 1.234,5 BTC in de_DE.
+// All number helpers follow the device locale (grouping and decimal separators), like the
+// currency amounts: 1,234.5 BTC in en_US, 1.234,5 BTC in de_DE. They use FormatStyle, which
+// caches its formatters, so they are cheap to call from chart labels and scrubbing.
 struct Formatters {
     
     static func formatCurrency(value: Double, currencyCode: String, fractionDigits: Int = 2) -> String {
@@ -71,10 +72,15 @@ struct Formatters {
         return formatter.string(from: NSNumber(value: value)) ?? "\(value)"
     }
     
+    /// Decimal with a fixed number of fraction digits in the device locale:
+    /// 1,234.57 in en_US, 1.234,57 in de_DE. Use this instead of `String(format: "%.2f")`,
+    /// which always writes a "." decimal point and no grouping.
+    static func formatDecimal(_ value: Double, fractionDigits: Int) -> String {
+        value.formatted(.number.precision(.fractionLength(fractionDigits)))
+    }
+
     static func formatAmount(_ value: Int) -> String {
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .decimal
-        return formatter.string(from: NSNumber(value: value)) ?? "\(value)"
+        value.formatted(.number)
     }
     
     static func formatSats(_ value: Int) -> String {
@@ -82,19 +88,11 @@ struct Formatters {
     }
     
     static func formatBTC(_ value: Double) -> String {
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .decimal
-        formatter.maximumFractionDigits = 8
-        formatter.minimumFractionDigits = 2
-        return (formatter.string(from: NSNumber(value: value)) ?? "\(value)") + " BTC"
+        value.formatted(.number.precision(.fractionLength(2...8))) + " BTC"
     }
     
     static func formatLightningBTC(_ value: Double) -> String {
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .decimal
-        formatter.maximumFractionDigits = 2
-        formatter.minimumFractionDigits = 2
-        return (formatter.string(from: NSNumber(value: value)) ?? "\(value)") + " BTC"
+        formatDecimal(value, fractionDigits: 2) + " BTC"
     }
     
     static func formatHashrate(_ hashrate: Double) -> String {
@@ -105,33 +103,32 @@ struct Formatters {
             value /= 1000
             unitIndex += 1
         }
-        return "\(String(format: "%.2f", value)) \(units[unitIndex])"
+        return "\(formatDecimal(value, fractionDigits: 2)) \(units[unitIndex])"
     }
     
     static func formatDifficulty(_ difficulty: Double) -> String {
         if difficulty >= 1_000_000_000_000 {
-            return String(format: "%.2f T", difficulty / 1_000_000_000_000)
+            return formatDecimal(difficulty / 1_000_000_000_000, fractionDigits: 2) + " T"
         } else if difficulty >= 1_000_000_000 {
-            return String(format: "%.2f G", difficulty / 1_000_000_000)
+            return formatDecimal(difficulty / 1_000_000_000, fractionDigits: 2) + " G"
         } else if difficulty >= 1_000_000 {
-            return String(format: "%.2f M", difficulty / 1_000_000)
+            return formatDecimal(difficulty / 1_000_000, fractionDigits: 2) + " M"
         } else {
             return formatAmount(Int(difficulty))
         }
     }
     
     static func formatBytesToMB(_ bytes: Int) -> String {
-        let mb = Double(bytes) / 1_000_000.0
-        return String(format: "%.2f", mb)
+        formatDecimal(Double(bytes) / 1_000_000.0, fractionDigits: 2)
     }
     
     static func formatVMB(_ vbytes: Int) -> String {
-        let vmb = Double(vbytes) / 1_000_000.0
-        return String(format: "%.2f", vmb)
+        formatDecimal(Double(vbytes) / 1_000_000.0, fractionDigits: 2)
     }
     
-    static func formatPercent(_ value: Double) -> String {
-        return String(format: "%.2f%%", value)
+    /// "94.65%" in en_US, "94,65%" in de_DE. Keeps the bare "%" suffix used across the app.
+    static func formatPercent(_ value: Double, fractionDigits: Int = 2) -> String {
+        formatDecimal(value, fractionDigits: fractionDigits) + "%"
     }
     
     static func formatDate(_ timestamp: Double) -> String {
