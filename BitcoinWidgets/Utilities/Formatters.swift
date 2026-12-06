@@ -10,68 +10,31 @@ import Foundation
 // All number helpers follow the device locale (grouping and decimal separators), like the
 // currency amounts: 1,234.5 BTC in en_US, 1.234,5 BTC in de_DE. They use FormatStyle, which
 // caches its formatters, so they are cheap to call from chart labels and scrubbing.
-struct Formatters {
+enum Formatters {
     
+    /// Fiat amount with the app's symbol convention (FiatCurrency.formatSymbol:
+    /// the ISO code where a symbol would be ambiguous). Formatters are cached per
+    /// currency + precision, since this runs on every scrub tick of the price chart.
     static func formatCurrency(value: Double, currencyCode: String, fractionDigits: Int = 2) -> String {
+        currencyFormatter(code: currencyCode.uppercased(), fractionDigits: fractionDigits)
+            .string(from: NSNumber(value: value)) ?? "\(value)"
+    }
+
+    private static var currencyFormatters: [String: NumberFormatter] = [:]
+
+    private static func currencyFormatter(code: String, fractionDigits: Int) -> NumberFormatter {
+        let key = "\(code)/\(fractionDigits)/\(Locale.current.identifier)"
+        if let cached = currencyFormatters[key] { return cached }
         let formatter = NumberFormatter()
         formatter.numberStyle = .currency
-        formatter.currencyCode = currencyCode
-        formatter.maximumFractionDigits = fractionDigits
+        formatter.currencyCode = code
+        formatter.currencySymbol = FiatCurrency(code: code)?.formatSymbol ?? code
         formatter.minimumFractionDigits = fractionDigits
-        
-        // Custom symbol logic based on user requirements
-        switch currencyCode {
-        case "USD":
-            formatter.currencySymbol = "$"
-        case "EUR":
-            formatter.currencySymbol = "€"
-        case "GBP":
-            formatter.currencySymbol = "£"
-        case "JPY":
-            formatter.currencySymbol = "JPY" // Ambiguous ¥
-        case "CNY":
-            formatter.currencySymbol = "CNY" // Ambiguous ¥
-        case "SEK":
-            formatter.currencySymbol = "SEK" // Ambiguous kr
-        case "CAD":
-            formatter.currencySymbol = "CAD" // Ambiguous $
-        case "AUD":
-            formatter.currencySymbol = "AUD" // Ambiguous $
-        case "HKD":
-            formatter.currencySymbol = "HKD" // Ambiguous $
-        case "CHF":
-            formatter.currencySymbol = "CHF" // Standard
-        case "BRL":
-            formatter.currencySymbol = "R$"
-        case "INR":
-            formatter.currencySymbol = "₹"
-        case "MXN":
-            formatter.currencySymbol = "MXN" // Ambiguous $
-        case "KRW":
-            formatter.currencySymbol = "₩"
-        case "THB":
-            formatter.currencySymbol = "฿"
-        case "IDR":
-            formatter.currencySymbol = "Rp"
-        case "TRY":
-            formatter.currencySymbol = "₺"
-        case "CZK":
-            formatter.currencySymbol = "Kč"
-        case "PLN":
-            formatter.currencySymbol = "zł"
-        default:
-            // Fallback to ticker if not explicitly handled but potentially ambiguous,
-            // or let system decide. For now, let's default to the ticker for safety 
-            // if it's one of the other dollar/crown variants, but for unknown ones
-            // we might want to stick to the code or symbol.
-            // Given the limited list in Settings, the above covers all.
-            // But to be safe for "Bei doppelten, dann der jeweilige Ticker":
-            formatter.currencySymbol = currencyCode
-        }
-        
-        return formatter.string(from: NSNumber(value: value)) ?? "\(value)"
+        formatter.maximumFractionDigits = fractionDigits
+        currencyFormatters[key] = formatter
+        return formatter
     }
-    
+
     /// Decimal with a fixed number of fraction digits in the device locale:
     /// 1,234.57 in en_US, 1.234,57 in de_DE. Use this instead of `String(format: "%.2f")`,
     /// which always writes a "." decimal point and no grouping.
@@ -131,11 +94,7 @@ struct Formatters {
         formatDecimal(value, fractionDigits: fractionDigits) + "%"
     }
     
-    static func formatDate(_ timestamp: Double) -> String {
-        let date = Date(timeIntervalSince1970: timestamp)
-        let formatter = DateFormatter()
-        formatter.dateStyle = .medium
-        formatter.timeStyle = .short
-        return formatter.string(from: date)
+    static func formatDate(_ date: Date) -> String {
+        date.formatted(date: .abbreviated, time: .shortened)
     }
 }
