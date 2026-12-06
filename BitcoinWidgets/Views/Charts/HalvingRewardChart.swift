@@ -221,7 +221,7 @@ struct HalvingRewardChart: View {
     /// chip never shows a misleading "0,00000000 BTC".
     private func rewardReadout(_ reward: Double) -> String {
         if reward >= 0.01 { return Formatters.formatBTC(reward) }
-        let sats = reward * 100_000_000
+        let sats = reward * Double(BitcoinConsensus.satsPerBTC)
         if sats >= 1 { return Formatters.formatAmount(Int(sats.rounded())) + " sats" }
         return "< 1 sat"
     }
