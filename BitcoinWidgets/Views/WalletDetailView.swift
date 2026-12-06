@@ -9,6 +9,8 @@ struct WalletDetailView: View {
     let wallet: Wallet                  // initial value — use currentWallet for live data
     @ObservedObject var viewModel: WalletViewModel
     @EnvironmentObject var settings: SettingsManager
+    @EnvironmentObject private var session: WalletSession
+    @EnvironmentObject private var network: NetworkStatsStore
     @Environment(\.dismiss) private var dismiss
 
     @State private var selectedTab = 0
@@ -27,10 +29,10 @@ struct WalletDetailView: View {
         viewModel.wallets.first { $0.id == wallet.id } ?? wallet
     }
 
-    private var btcBalance: Double { Double(currentWallet.totalBalanceSats) / 100_000_000.0 }
+    private var btcBalance: Double { Double(currentWallet.totalBalanceSats) / Double(BitcoinConsensus.satsPerBTC) }
 
     private var fiatValue: Double {
-        btcBalance * settings.displayPrice(for: settings.preferredCurrency)
+        btcBalance * network.displayPrice(for: settings.preferredCurrency)
     }
 
     var body: some View {
@@ -76,7 +78,7 @@ struct WalletDetailView: View {
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                             if settings.hideBalances {
-                                Image(systemName: settings.balancesHidden ? "eye.slash.fill" : "eye.fill")
+                                Image(systemName: session.balancesHidden ? "eye.slash.fill" : "eye.fill")
                                     .font(.caption2)
                                     .foregroundStyle(.tertiary)
                             }
@@ -93,13 +95,13 @@ struct WalletDetailView: View {
                             .minimumScaleFactor(0.6)
                             .lineLimit(1)
                             .contentTransition(.numericText())
-                            .balanceBlur(hidden: settings.balancesHidden)
+                            .balanceBlur(hidden: session.balancesHidden)
 
                         Text(Formatters.formatCurrency(value: fiatValue, currencyCode: settings.preferredCurrency))
                             .font(.title3)
                             .foregroundStyle(.secondary)
                             .contentTransition(.numericText())
-                            .balanceBlur(hidden: settings.balancesHidden)
+                            .balanceBlur(hidden: session.balancesHidden)
 
                         Divider()
 
@@ -126,7 +128,7 @@ struct WalletDetailView: View {
                                     .foregroundStyle(.secondary)
                                 Text(Formatters.formatSats(currentWallet.totalBalanceSats))
                                     .font(.headline)
-                                    .balanceBlur(hidden: settings.balancesHidden)
+                                    .balanceBlur(hidden: session.balancesHidden)
                             }
                         }
                     }
@@ -135,7 +137,7 @@ struct WalletDetailView: View {
                     .onTapGesture {
                         guard settings.hideBalances else { return }
                         Haptics.selection()
-                        settings.balancesRevealed.toggle()
+                        session.balancesRevealed.toggle()
                     }
                     .padding(.horizontal)
 
@@ -196,9 +198,9 @@ struct WalletDetailView: View {
                     if settings.hideBalances {
                         Button {
                             Haptics.selection()
-                            settings.balancesRevealed.toggle()
+                            session.balancesRevealed.toggle()
                         } label: {
-                            Image(systemName: settings.balancesHidden ? "eye.slash" : "eye")
+                            Image(systemName: session.balancesHidden ? "eye.slash" : "eye")
                                 .font(.title3)
                                 .foregroundStyle(Color.bitcoinOrange)
                         }
@@ -274,7 +276,7 @@ struct WalletDetailView: View {
                         currency: settings.preferredCurrency,
                         btcPrice: pricePerBtc,
                         showCopied: copiedTxID == tx.txid,
-                        hidden: settings.balancesHidden
+                        hidden: session.balancesHidden
                     )
                     .padding(.horizontal, 20)
                     .padding(.vertical, 4)
@@ -381,7 +383,7 @@ struct WalletDetailView: View {
                             Text(Formatters.formatSats(addr.balanceSats))
                                 .font(.caption)
                                 .fontWeight(.semibold)
-                                .balanceBlur(hidden: settings.balancesHidden)
+                                .balanceBlur(hidden: session.balancesHidden)
                             Text("\(addr.txCount) tx")
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)
@@ -435,6 +437,6 @@ struct WalletDetailView: View {
     }
 
     private var pricePerBtc: Double {
-        settings.displayPrice(for: settings.preferredCurrency)
+        network.displayPrice(for: settings.preferredCurrency)
     }
 }

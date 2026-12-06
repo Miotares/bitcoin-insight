@@ -13,25 +13,9 @@ import Combine
 /// A Dashboard detail screen a widget (or another entry point) can deep-link to.
 /// Only the metrics that have BOTH a single-metric widget and a dedicated detail
 /// view — a clean 1:1 mapping. Multi-metric bundle widgets have no route.
-enum DashboardRoute: Hashable {
+/// The raw value is the `bitcoininsight://<host>` deep-link host.
+enum DashboardRoute: String, Hashable {
     case price, block, mempool, difficulty, hashrate, fees, moscow, supply, halving, lightning
-
-    /// Maps a `bitcoininsight://<host>` deep-link host to a route (nil if unknown).
-    init?(host: String?) {
-        switch host {
-        case "price":      self = .price
-        case "block":      self = .block
-        case "mempool":    self = .mempool
-        case "difficulty": self = .difficulty
-        case "hashrate":   self = .hashrate
-        case "fees":       self = .fees
-        case "moscow":     self = .moscow
-        case "supply":     self = .supply
-        case "halving":    self = .halving
-        case "lightning":  self = .lightning
-        default:           return nil
-        }
-    }
 }
 
 @MainActor

@@ -2,7 +2,7 @@
 //  DetailStatCard.swift
 //  BitcoinWidgets
 //
-//  Created by Merlin Kreuzkam on 02.12.25.
+//  Small titled value tile used in the detail screens' stat grids.
 //
 
 import SwiftUI
@@ -10,7 +10,9 @@ import SwiftUI
 struct DetailStatCard: View {
     let title: String
     let value: String
-    
+    /// Tick haptic when the value changes (off for static values like a block's stats).
+    var haptics = true
+
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
             Text(title)
@@ -25,7 +27,7 @@ struct DetailStatCard: View {
                 .contentTransition(.numericText())
                 .animation(.snappy, value: value)
                 .onChange(of: value) { _, _ in
-                    Haptics.trigger()
+                    if haptics { Haptics.trigger() }
                 }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
