@@ -9,6 +9,7 @@
 
 import Foundation
 import Combine
+import UIKit
 
 enum WalletError: LocalizedError {
     case duplicate
@@ -34,11 +35,15 @@ final class WalletViewModel: ObservableObject {
     private let engine: WalletSyncEngine
 
     init(
-        store: WalletManager = .shared,
-        engine: WalletSyncEngine = .shared,
-        network: NetworkStatsStore = .shared,
-        settings: SettingsManager = .shared
+        store: WalletManager? = nil,
+        engine: WalletSyncEngine? = nil,
+        network: NetworkStatsStore? = nil,
+        settings: SettingsManager? = nil
     ) {
+        let store = store ?? .shared
+        let engine = engine ?? .shared
+        let network = network ?? .shared
+        let settings = settings ?? .shared
         self.store = store
         self.engine = engine
 

@@ -301,7 +301,7 @@ struct FeesChart: View {
     }
 
     /// Averages are fractional: one decimal below 10 sat/vB, whole numbers above.
-    private static func format(_ v: Double) -> String {
+    nonisolated private static func format(_ v: Double) -> String {
         v < 10 ? Formatters.formatDecimal(v, fractionDigits: 1) : Formatters.formatAmount(Int(v.rounded()))
     }
 

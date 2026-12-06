@@ -3,6 +3,7 @@
 //  BitcoinInsightTests
 //
 
+import Foundation
 import Testing
 @testable import BitcoinWidgets
 

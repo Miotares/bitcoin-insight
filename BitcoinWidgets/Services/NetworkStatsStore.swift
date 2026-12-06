@@ -47,7 +47,8 @@ final class NetworkStatsStore: ObservableObject {
     private var pollTask: Task<Void, Never>?
     private static let log = Logger(subsystem: "miotares.BitcoinWidgets", category: "NetworkStats")
 
-    init(settings: SettingsManager = .shared) {
+    init(settings: SettingsManager? = nil) {
+        let settings = settings ?? .shared
         self.settings = settings
     }
 

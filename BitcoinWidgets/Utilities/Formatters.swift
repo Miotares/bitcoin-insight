@@ -38,11 +38,11 @@ enum Formatters {
     /// Decimal with a fixed number of fraction digits in the device locale:
     /// 1,234.57 in en_US, 1.234,57 in de_DE. Use this instead of `String(format: "%.2f")`,
     /// which always writes a "." decimal point and no grouping.
-    static func formatDecimal(_ value: Double, fractionDigits: Int) -> String {
+    nonisolated static func formatDecimal(_ value: Double, fractionDigits: Int) -> String {
         value.formatted(.number.precision(.fractionLength(fractionDigits)))
     }
 
-    static func formatAmount(_ value: Int) -> String {
+    nonisolated static func formatAmount(_ value: Int) -> String {
         value.formatted(.number)
     }
     
@@ -58,7 +58,7 @@ enum Formatters {
         formatDecimal(value, fractionDigits: 2) + " BTC"
     }
     
-    static func formatHashrate(_ hashrate: Double) -> String {
+    nonisolated static func formatHashrate(_ hashrate: Double) -> String {
         let units = ["H/s", "KH/s", "MH/s", "GH/s", "TH/s", "PH/s", "EH/s", "ZH/s"]
         var value = hashrate
         var unitIndex = 0
@@ -69,7 +69,7 @@ enum Formatters {
         return "\(formatDecimal(value, fractionDigits: 2)) \(units[unitIndex])"
     }
     
-    static func formatDifficulty(_ difficulty: Double) -> String {
+    nonisolated static func formatDifficulty(_ difficulty: Double) -> String {
         if difficulty >= 1_000_000_000_000 {
             return formatDecimal(difficulty / 1_000_000_000_000, fractionDigits: 2) + " T"
         } else if difficulty >= 1_000_000_000 {

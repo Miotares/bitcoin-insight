@@ -55,10 +55,13 @@ final class WalletSyncEngine: ObservableObject {
     private var gapLimit: Int { settings.gapLimit }
 
     init(
-        store: WalletManager = .shared,
-        settings: SettingsManager = .shared,
-        network: NetworkStatsStore = .shared
+        store: WalletManager? = nil,
+        settings: SettingsManager? = nil,
+        network: NetworkStatsStore? = nil
     ) {
+        let store = store ?? .shared
+        let settings = settings ?? .shared
+        let network = network ?? .shared
         self.store = store
         self.settings = settings
 
