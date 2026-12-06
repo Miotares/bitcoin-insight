@@ -8,10 +8,11 @@ import SwiftUI
 struct WalletTabView: View {
     @StateObject private var viewModel = WalletViewModel()
     @EnvironmentObject var settings: SettingsManager
+    @EnvironmentObject private var session: WalletSession
     @State private var showAddWallet = false
     @State private var isReordering = false
 
-    private var totalBTC: Double { Double(viewModel.totalBalanceSats) / 100_000_000.0 }
+    private var totalBTC: Double { Double(viewModel.totalBalanceSats) / Double(BitcoinConsensus.satsPerBTC) }
     /// True whenever at least one wallet is actively syncing.
     private var isAnySyncing: Bool { viewModel.wallets.contains(where: \.isSyncing) }
 
@@ -44,9 +45,9 @@ struct WalletTabView: View {
                         ToolbarItem(placement: .topBarTrailing) {
                             Button {
                                 Haptics.selection()
-                                settings.balancesRevealed.toggle()
+                                session.balancesRevealed.toggle()
                             } label: {
-                                Image(systemName: settings.balancesHidden ? "eye.slash" : "eye")
+                                Image(systemName: session.balancesHidden ? "eye.slash" : "eye")
                                     .font(.title3)
                                     .foregroundStyle(Color.bitcoinOrange)
                             }
@@ -134,7 +135,7 @@ struct WalletTabView: View {
 
                     ForEach(viewModel.wallets) { wallet in
                         NavigationLink(destination: WalletDetailView(wallet: wallet, viewModel: viewModel)) {
-                            WalletCard(wallet: wallet, viewModel: viewModel, currency: settings.preferredCurrency, hidden: settings.balancesHidden)
+                            WalletCard(wallet: wallet, viewModel: viewModel, currency: settings.preferredCurrency, hidden: session.balancesHidden)
                         }
                         .buttonStyle(CardButtonStyle())
                         .padding(.horizontal, 20)
@@ -172,7 +173,7 @@ struct WalletTabView: View {
 
             List {
                 ForEach(viewModel.wallets) { wallet in
-                    WalletCard(wallet: wallet, viewModel: viewModel, currency: settings.preferredCurrency, hidden: settings.balancesHidden)
+                    WalletCard(wallet: wallet, viewModel: viewModel, currency: settings.preferredCurrency, hidden: session.balancesHidden)
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
                         .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
@@ -199,7 +200,7 @@ struct WalletTabView: View {
             HStack(spacing: 6) {
                 SectionLabel("Total Balance")
                 if settings.hideBalances {
-                    Image(systemName: settings.balancesHidden ? "eye.slash.fill" : "eye.fill")
+                    Image(systemName: session.balancesHidden ? "eye.slash.fill" : "eye.fill")
                         .font(.caption2)
                         .foregroundStyle(.tertiary)
                 }
@@ -212,7 +213,7 @@ struct WalletTabView: View {
                 .lineLimit(1)
                 .contentTransition(.numericText())
                 .animation(.snappy, value: totalBTC)
-                .balanceBlur(hidden: settings.balancesHidden)
+                .balanceBlur(hidden: session.balancesHidden)
 
             if viewModel.totalBalanceFiat > 0 {
                 Text(Formatters.formatCurrency(
@@ -223,7 +224,7 @@ struct WalletTabView: View {
                 .foregroundStyle(.secondary)
                 .contentTransition(.numericText())
                 .animation(.snappy, value: viewModel.totalBalanceFiat)
-                .balanceBlur(hidden: settings.balancesHidden)
+                .balanceBlur(hidden: session.balancesHidden)
             }
 
             if viewModel.wallets.contains(where: \.isSyncing) {
@@ -250,7 +251,7 @@ struct WalletTabView: View {
         .onTapGesture {
             guard settings.hideBalances else { return }
             Haptics.selection()
-            settings.balancesRevealed.toggle()
+            session.balancesRevealed.toggle()
         }
     }
 
@@ -296,12 +297,13 @@ struct WalletTabView: View {
 struct WalletCard: View {
     let wallet: Wallet
     @ObservedObject var viewModel: WalletViewModel
+    @EnvironmentObject private var network: NetworkStatsStore
     let currency: String
     var hidden: Bool = false
 
-    private var btcBalance: Double { Double(wallet.totalBalanceSats) / 100_000_000.0 }
+    private var btcBalance: Double { Double(wallet.totalBalanceSats) / Double(BitcoinConsensus.satsPerBTC) }
     private var fiatValue: Double {
-        btcBalance * SettingsManager.shared.displayPrice(for: currency)
+        btcBalance * network.displayPrice(for: currency)
     }
 
     var body: some View {

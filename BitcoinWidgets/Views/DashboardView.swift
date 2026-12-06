@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct DashboardView: View {
-    @StateObject private var viewModel = DashboardViewModel()
+    @EnvironmentObject private var network: NetworkStatsStore
     @EnvironmentObject var settings: SettingsManager
     @EnvironmentObject var router: AppRouter
     @State private var path: [DashboardRoute] = []
@@ -16,9 +16,8 @@ struct DashboardView: View {
                         // Hero Price (box-less, typographic) — taps through to the price detail
                         NavigationLink(value: DashboardRoute.price) {
                             PriceHeroCard(
-                                price: viewModel.livePrice,
-                                currency: settings.preferredCurrency,
-                                changeColor: viewModel.priceChangeColor
+                                price: network.livePrice,
+                                currency: settings.preferredCurrency
                             )
                             .padding(.horizontal, 20)
                         }
@@ -33,50 +32,50 @@ struct DashboardView: View {
                             spacing: Theme.Spacing.md
                         ) {
                             BlockHeightStatCard(
-                                value: viewModel.blockHeight,
+                                value: network.blockHeight,
                                 route: .block
                             )
 
                             StatCard(
                                 title: "Mempool",
-                                value: Formatters.formatAmount(viewModel.mempoolTransactions),
+                                value: Formatters.formatAmount(network.mempool?.count ?? 0),
                                 subtitle: "txs",
                                 route: .mempool
                             )
 
                             StatCard(
                                 title: "Difficulty",
-                                value: Formatters.formatDifficulty(viewModel.difficulty),
+                                value: Formatters.formatDifficulty(network.difficulty),
                                 route: .difficulty
                             )
 
                             StatCard(
                                 title: "Hashrate",
-                                value: Formatters.formatHashrate(viewModel.hashrate),
+                                value: Formatters.formatHashrate(network.hashrate),
                                 route: .hashrate
                             )
                         }
                         .padding(.horizontal, 20)
 
                         NavigationLink(value: DashboardRoute.fees) {
-                            FeeRowView(fees: viewModel.fees)
+                            FeeRowView(fees: network.fees ?? .zero)
                                 .padding(.horizontal, 20)
                         }
                         .buttonStyle(CardButtonStyle())
 
-                        if viewModel.moscowTime > 0 {
+                        if let moscowTime = network.moscowTime(for: FiatCurrency.usd.code) {
                             NavigationLink(value: DashboardRoute.moscow) {
-                                MoscowTimeWidget(moscowTime: viewModel.moscowTime)
+                                MoscowTimeWidget(moscowTime: Int(moscowTime))
                                     .padding(.horizontal, 20)
                             }
                             .buttonStyle(CardButtonStyle())
                         }
 
-                        if viewModel.circulatingSupply > 0 {
+                        if network.blockHeight > 0 {
                             NavigationLink(value: DashboardRoute.supply) {
                                 CirculatingSupplyWidget(
-                                    supply: viewModel.circulatingSupply,
-                                    percent: viewModel.circulatingSupplyPercent
+                                    supply: network.circulatingSupply,
+                                    percent: network.supplyPercent
                                 )
                                 .padding(.horizontal, 20)
                             }
@@ -84,20 +83,20 @@ struct DashboardView: View {
                         }
 
                         HalvingCard(
-                            blocksRemaining: viewModel.blocksRemainingToHalving,
-                            progress: viewModel.halvingProgress
+                            blocksRemaining: network.blockHeight > 0 ? network.blocksUntilHalving : 0,
+                            progress: network.blockHeight > 0 ? network.halvingProgress : 0
                         )
                         .padding(.horizontal, 20)
 
                         LightningCard(
-                            channels: viewModel.lightningChannelCount,
-                            nodes: viewModel.lightningNodeCount,
-                            capacity: viewModel.lightningCapacity
+                            channels: network.lightning?.channelCount ?? 0,
+                            nodes: network.lightning?.nodeCount ?? 0,
+                            capacityBTC: network.lightning?.totalCapacityBTC ?? 0
                         )
                         .padding(.horizontal, 20)
 
-                        if !viewModel.feePercentiles.isEmpty {
-                            FeeDistributionWidget(fees: viewModel.feePercentiles, feeThresholds: viewModel.fees)
+                        if !network.feePercentiles.isEmpty {
+                            FeeDistributionWidget(fees: network.feePercentiles, feeThresholds: network.fees ?? .zero)
                                 .padding(.horizontal, 20)
                         }
 
@@ -107,13 +106,17 @@ struct DashboardView: View {
                 }
                 .scrollContentBackground(.hidden)
                 .navigationTitle("Dashboard")
-                .refreshable { await viewModel.refreshData() }
+                .refreshable {
+                    Haptics.trigger(.light)
+                    await network.refresh()
+                }
             }
             .navigationDestination(for: DashboardRoute.self) { route in
                 destination(for: route)
             }
-            .onChange(of: settings.preferredCurrency) { _ in
-                Task { await viewModel.refreshData() }
+            .onChange(of: settings.preferredCurrency) { _, _ in
+                Haptics.trigger(.light)
+                Task { await network.refresh() }
             }
         }
         // Consume a widget deep-link the moment it arrives or the Dashboard appears.
@@ -175,7 +178,8 @@ private struct CardChevron: View {
 struct PriceHeroCard: View {
     let price: Double
     let currency: String
-    let changeColor: Color
+    /// Briefly green / red after the price ticks up / down, then back to primary.
+    @State private var changeColor: Color = .primary
 
     var body: some View {
         HStack(alignment: .bottom, spacing: Theme.Spacing.md) {
@@ -190,7 +194,10 @@ struct PriceHeroCard: View {
                     .minimumScaleFactor(0.5).lineLimit(1)
                     .contentTransition(.numericText())
                     .animation(.snappy, value: price)
-                    .onChange(of: price) { _, _ in Haptics.trigger(.medium) }
+                    .onChange(of: price) { oldPrice, newPrice in
+                        Haptics.trigger(.medium)
+                        flashChange(from: oldPrice, to: newPrice)
+                    }
             }
 
             Spacer(minLength: Theme.Spacing.md)
@@ -207,6 +214,18 @@ struct PriceHeroCard: View {
         // Make the WHOLE hero (incl. the spacer + sparkline) one tap target, so a
         // tap anywhere — not just on the price text — opens the detail view.
         .contentShape(Rectangle())
+    }
+}
+
+extension PriceHeroCard {
+    private func flashChange(from oldPrice: Double, to newPrice: Double) {
+        // No flash for the first price after launch or a currency switch.
+        guard oldPrice > 0, newPrice != oldPrice else { return }
+        changeColor = newPrice > oldPrice ? Theme.Accent.up : Theme.Accent.down
+        Task {
+            try? await Task.sleep(for: .seconds(0.8))
+            withAnimation(.easeIn(duration: 0.4)) { changeColor = .primary }
+        }
     }
 }
 
@@ -311,7 +330,7 @@ struct BlockHeightStatCard: View {
 // MARK: - Fees
 
 struct FeeRowView: View {
-    let fees: FeeData
+    let fees: RecommendedFees
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.lg) {
             HStack { SectionLabel("Network Fees"); Spacer(); CardChevron() }
@@ -403,7 +422,7 @@ struct CirculatingSupplyWidget: View {
                 Text(Formatters.formatAmount(Int(supply)) + " BTC")
                     .font(.caption).fontWeight(.bold).contentTransition(.numericText())
                 Spacer()
-                Text(String(format: "%.2f%%", percent))
+                Text(Formatters.formatPercent(percent))
                     .font(.caption).fontWeight(.bold)
                     .foregroundStyle(Theme.Accent.brand).contentTransition(.numericText())
             }
@@ -428,7 +447,7 @@ struct HalvingCard: View {
                     Text("\(Formatters.formatAmount(blocksRemaining)) blocks left")
                         .font(.caption).fontWeight(.bold).contentTransition(.numericText())
                     Spacer()
-                    Text(String(format: "%.2f%%", progress * 100))
+                    Text(Formatters.formatPercent(progress * 100))
                         .font(.caption).fontWeight(.bold)
                         .foregroundStyle(Theme.Accent.brand).contentTransition(.numericText())
                 }
@@ -444,13 +463,13 @@ struct HalvingCard: View {
 struct LightningCard: View {
     let channels: Int
     let nodes: Int
-    let capacity: Double
+    let capacityBTC: Double
     var body: some View {
         NavigationLink(value: DashboardRoute.lightning) {
             VStack(alignment: .leading, spacing: Theme.Spacing.lg) {
                 HStack { SectionLabel("Lightning Network"); Spacer(); CardChevron() }
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), alignment: .leading), count: 3), spacing: Theme.Spacing.lg) {
-                    LNStat(title: "Capacity", value: Formatters.formatLightningBTC(capacity / 100_000_000))
+                    LNStat(title: "Capacity", value: Formatters.formatLightningBTC(capacityBTC))
                     LNStat(title: "Nodes", value: Formatters.formatAmount(nodes))
                     LNStat(title: "Channels", value: Formatters.formatAmount(channels))
                 }
@@ -478,7 +497,7 @@ struct LNStat: View {
 
 struct FeeDistributionWidget: View {
     let fees: [Double]
-    let feeThresholds: FeeData
+    let feeThresholds: RecommendedFees
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.lg) {

@@ -145,25 +145,9 @@ struct SettingsView: View {
                         SettingsSection(title: "General") {
                             SettingsRow(title: "Currency") {
                                 Picker("", selection: $settings.preferredCurrency) {
-                                    Text("USD ($)").tag("USD")
-                                    Text("EUR (€)").tag("EUR")
-                                    Text("GBP (£)").tag("GBP")
-                                    Text("JPY (¥)").tag("JPY")
-                                    Text("CHF (Fr)").tag("CHF")
-                                    Text("AUD ($)").tag("AUD")
-                                    Text("CAD ($)").tag("CAD")
-                                    Text("CNY (¥)").tag("CNY")
-                                    Text("HKD ($)").tag("HKD")
-                                    Text("SEK (kr)").tag("SEK")
-                                    Text("BRL (R$)").tag("BRL")
-                                    Text("INR (₹)").tag("INR")
-                                    Text("MXN (Mex$)").tag("MXN")
-                                    Text("KRW (₩)").tag("KRW")
-                                    Text("THB (฿)").tag("THB")
-                                    Text("IDR (Rp)").tag("IDR")
-                                    Text("TRY (₺)").tag("TRY")
-                                    Text("CZK (Kč)").tag("CZK")
-                                    Text("PLN (zł)").tag("PLN")
+                                    ForEach(FiatCurrency.allCases) { currency in
+                                        Text(currency.pickerLabel).tag(currency.code)
+                                    }
                                 }
                                 .tint(.secondary)
                             }

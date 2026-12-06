@@ -21,6 +21,13 @@
 			remoteGlobalIDString = D7CCC7E72FDD7AD100F967F5;
 			remoteInfo = InsightWidgetsExtension;
 		};
+		D7E1A1072FF0000000A1B2C3 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D7D59E3B2E917CD000E985CF /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D7D59E422E917CD000E985CF;
+			remoteInfo = BitcoinWidgets;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -43,6 +50,7 @@
 		D7CCC7EC2FDD7AD100F967F5 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
 		D7CCC8052FDD7B4300F967F5 /* InsightWidgetsExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = InsightWidgetsExtension.entitlements; sourceTree = "<group>"; };
 		D7D59E432E917CD000E985CF /* BitcoinWidgets.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BitcoinWidgets.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D7E1A1022FF0000000A1B2C3 /* BitcoinInsightTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BitcoinInsightTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -79,6 +87,16 @@
 			path = BitcoinWidgets;
 			sourceTree = "<group>";
 		};
+		D7E1A0012FF0000000A1B2C3 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		D7E1A1032FF0000000A1B2C3 /* BitcoinInsightTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = BitcoinInsightTests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -96,6 +114,13 @@
 			buildActionMask = 2147483647;
 			files = (
 				D73ED1552F4BB4DB00518EE4 /* P256K in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D7E1A1052FF0000000A1B2C3 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -117,6 +142,8 @@
 				D7CCC8052FDD7B4300F967F5 /* InsightWidgetsExtension.entitlements */,
 				D7D59E452E917CD000E985CF /* BitcoinWidgets */,
 				D7CCC7EE2FDD7AD100F967F5 /* InsightWidgets */,
+				D7E1A0012FF0000000A1B2C3 /* Shared */,
+				D7E1A1032FF0000000A1B2C3 /* BitcoinInsightTests */,
 				D7CCC7E92FDD7AD100F967F5 /* Frameworks */,
 				D7D59E442E917CD000E985CF /* Products */,
 			);
@@ -127,6 +154,7 @@
 			children = (
 				D7D59E432E917CD000E985CF /* BitcoinWidgets.app */,
 				D7CCC7E82FDD7AD100F967F5 /* InsightWidgetsExtension.appex */,
+				D7E1A1022FF0000000A1B2C3 /* BitcoinInsightTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -148,6 +176,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				D7CCC7EE2FDD7AD100F967F5 /* InsightWidgets */,
+				D7E1A0012FF0000000A1B2C3 /* Shared */,
 			);
 			name = InsightWidgetsExtension;
 			packageProductDependencies = (
@@ -172,6 +201,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				D7D59E452E917CD000E985CF /* BitcoinWidgets */,
+				D7E1A0012FF0000000A1B2C3 /* Shared */,
 			);
 			name = BitcoinWidgets;
 			packageProductDependencies = (
@@ -180,6 +210,29 @@
 			productName = BitcoinWidgets;
 			productReference = D7D59E432E917CD000E985CF /* BitcoinWidgets.app */;
 			productType = "com.apple.product-type.application";
+		};
+		D7E1A1012FF0000000A1B2C3 /* BitcoinInsightTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D7E1A1092FF0000000A1B2C3 /* Build configuration list for PBXNativeTarget "BitcoinInsightTests" */;
+			buildPhases = (
+				D7E1A1042FF0000000A1B2C3 /* Sources */,
+				D7E1A1052FF0000000A1B2C3 /* Frameworks */,
+				D7E1A1062FF0000000A1B2C3 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				D7E1A1082FF0000000A1B2C3 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				D7E1A1032FF0000000A1B2C3 /* BitcoinInsightTests */,
+			);
+			name = BitcoinInsightTests;
+			packageProductDependencies = (
+			);
+			productName = BitcoinInsightTests;
+			productReference = D7E1A1022FF0000000A1B2C3 /* BitcoinInsightTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
 
@@ -196,6 +249,10 @@
 					};
 					D7D59E422E917CD000E985CF = {
 						CreatedOnToolsVersion = 26.0.1;
+					};
+					D7E1A1012FF0000000A1B2C3 = {
+						CreatedOnToolsVersion = 26.0.1;
+						TestTargetID = D7D59E422E917CD000E985CF;
 					};
 				};
 			};
@@ -218,6 +275,7 @@
 			targets = (
 				D7D59E422E917CD000E985CF /* BitcoinWidgets */,
 				D7CCC7E72FDD7AD100F967F5 /* InsightWidgetsExtension */,
+				D7E1A1012FF0000000A1B2C3 /* BitcoinInsightTests */,
 			);
 		};
 /* End PBXProject section */
@@ -231,6 +289,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		D7D59E412E917CD000E985CF /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D7E1A1062FF0000000A1B2C3 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -254,6 +319,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		D7E1A1042FF0000000A1B2C3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -261,6 +333,11 @@
 			isa = PBXTargetDependency;
 			target = D7CCC7E72FDD7AD100F967F5 /* InsightWidgetsExtension */;
 			targetProxy = D7CCC7FC2FDD7AD300F967F5 /* PBXContainerItemProxy */;
+		};
+		D7E1A1082FF0000000A1B2C3 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D7D59E422E917CD000E985CF /* BitcoinWidgets */;
+			targetProxy = D7E1A1072FF0000000A1B2C3 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -272,7 +349,7 @@
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
 				CODE_SIGN_ENTITLEMENTS = InsightWidgetsExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = QS5H87MR36;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = InsightWidgets/Info.plist;
@@ -284,7 +361,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 3.2;
+				MARKETING_VERSION = 3.2.1;
 				PRODUCT_BUNDLE_IDENTIFIER = miotares.BitcoinWidgets.InsightWidgets;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -304,7 +381,7 @@
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
 				CODE_SIGN_ENTITLEMENTS = InsightWidgetsExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = QS5H87MR36;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = InsightWidgets/Info.plist;
@@ -316,7 +393,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 3.2;
+				MARKETING_VERSION = 3.2.1;
 				PRODUCT_BUNDLE_IDENTIFIER = miotares.BitcoinWidgets.InsightWidgets;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -455,7 +532,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = BitcoinWidgets/BitcoinWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = QS5H87MR36;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -474,7 +551,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 3.2;
+				MARKETING_VERSION = 3.2.1;
 				PRODUCT_BUNDLE_IDENTIFIER = miotares.BitcoinWidgets;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -494,7 +571,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = BitcoinWidgets/BitcoinWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = QS5H87MR36;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -513,7 +590,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 3.2;
+				MARKETING_VERSION = 3.2.1;
 				PRODUCT_BUNDLE_IDENTIFIER = miotares.BitcoinWidgets;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -523,6 +600,52 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		D7E1A10A2FF0000000A1B2C3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_TEAM = QS5H87MR36;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				MARKETING_VERSION = 3.2.1;
+				PRODUCT_BUNDLE_IDENTIFIER = miotares.BitcoinInsightTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/BitcoinWidgets.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/BitcoinWidgets";
+			};
+			name = Debug;
+		};
+		D7E1A10B2FF0000000A1B2C3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_TEAM = QS5H87MR36;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				MARKETING_VERSION = 3.2.1;
+				PRODUCT_BUNDLE_IDENTIFIER = miotares.BitcoinInsightTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/BitcoinWidgets.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/BitcoinWidgets";
 			};
 			name = Release;
 		};
@@ -552,6 +675,15 @@
 			buildConfigurations = (
 				D7D59E4F2E917CD200E985CF /* Debug */,
 				D7D59E502E917CD200E985CF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D7E1A1092FF0000000A1B2C3 /* Build configuration list for PBXNativeTarget "BitcoinInsightTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D7E1A10A2FF0000000A1B2C3 /* Debug */,
+				D7E1A10B2FF0000000A1B2C3 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

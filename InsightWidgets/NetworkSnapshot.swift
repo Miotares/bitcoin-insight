@@ -42,7 +42,7 @@ struct NetworkSnapshot: Codable {
     /// (intraday FX is ~flat). nil when there's no usable price series.
     var moscowSeries: [Double]? {
         guard let p = priceUsdSeries, p.count >= 2 else { return nil }
-        return p.map { $0 > 0 ? 100_000_000 / $0 : 0 }
+        return p.map(BitcoinConsensus.satsPerFiat(price:))
     }
 
     static let preview = NetworkSnapshot(

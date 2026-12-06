@@ -130,11 +130,8 @@ enum ExploreFormat {
     /// Fiat value of a sats amount in the user's preferred currency, or nil
     /// until the first live price has landed. Uses the same in-memory price
     /// store the Dashboard fills — no network call.
-    static func fiat(sats: Int, settings: SettingsManager) -> String? {
-        let currency = settings.preferredCurrency
-        let price = settings.displayPrice(for: currency)
-        guard price > 0 else { return nil }
-        let value = Double(sats) / 100_000_000.0 * price
+    static func fiat(sats: Int, network: NetworkStatsStore, currency: String) -> String? {
+        guard let value = network.fiatValue(sats: sats) else { return nil }
         return Formatters.formatCurrency(value: value, currencyCode: currency)
     }
 
@@ -146,6 +143,6 @@ enum ExploreFormat {
 
     /// BTC value of a sats amount, trimmed to 8 dp (no trailing-zero padding beyond 2).
     static func btc(sats: Int) -> String {
-        Formatters.formatBTC(Double(sats) / 100_000_000.0)
+        Formatters.formatBTC(Double(sats) / Double(BitcoinConsensus.satsPerBTC))
     }
 }

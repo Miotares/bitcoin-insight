@@ -2,40 +2,27 @@
 //  WidgetBridge.swift
 //  BitcoinWidgets
 //
-//  App-side writer for the App Group the widgets read. Currency is mirrored by
-//  SettingsManager; the premium flag by StoreManager. Each write reloads widgets.
-//
-//  NOTE: suiteName + keys must stay identical to AppGroupStore in the
-//  InsightWidgets target.
+//  App-side writer for the App Group the widgets read (suite + keys live in
+//  Shared/AppGroup.swift). Currency is mirrored by SettingsManager; the premium
+//  flag by StoreManager. Each write reloads widgets.
 //
 
 import Foundation
 import WidgetKit
 
 enum WidgetBridge {
-    static let suiteName = "group.miotares.BitcoinWidgets"
-
-    enum Key {
-        static let isPremium = "widget.isPremium"
-        static let preferredCurrency = "widget.preferredCurrency"
-    }
-
-    private static var defaults: UserDefaults? { UserDefaults(suiteName: suiteName) }
-
     /// The last mirrored premium state. The App Group container persists to disk
     /// and survives app restarts, so this is the durable on-device source of
     /// truth StoreManager seeds from at launch (see StoreManager.init).
-    static var isPremium: Bool {
-        defaults?.bool(forKey: Key.isPremium) ?? false
-    }
+    static var isPremium: Bool { AppGroup.isPremium }
 
     static func setCurrency(_ currency: String) {
-        defaults?.set(currency, forKey: Key.preferredCurrency)
+        AppGroup.defaults?.set(currency, forKey: AppGroup.Key.preferredCurrency)
         WidgetCenter.shared.reloadAllTimelines()
     }
 
     static func setPremium(_ isPremium: Bool) {
-        defaults?.set(isPremium, forKey: Key.isPremium)
+        AppGroup.defaults?.set(isPremium, forKey: AppGroup.Key.isPremium)
         WidgetCenter.shared.reloadAllTimelines()
     }
 }

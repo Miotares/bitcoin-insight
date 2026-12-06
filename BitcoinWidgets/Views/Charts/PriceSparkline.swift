@@ -7,15 +7,8 @@
 //  just a single line whose color is GREEN when the last 24h closed up and RED
 //  when it closed down.
 //
-//  Data — granular, lightweight
-//  -----------------------------
-//  Primary source is CoinGecko's `market_chart?days=1`: a tiny (~10 KB) trailing-
-//  24h series at ~5-min granularity — the best fit for a chart this small, smoother
-//  and lighter than mempool's hourly history. If CoinGecko is unavailable (rate
-//  limit / offline) it falls back to mempool.space's `historical-price` via the
-//  shared `HistoricalPriceStore` (sliced to 24h) — the SAME cached series the
-//  PriceDetailView chart reads, so the fallback reuses that download instead of
-//  adding one.
+//  Data: HistoricalPriceStore.intraday24h, the same trailing-24h series the
+//  price chart's "24H" range shows (CoinGecko ~5-min → mempool hourly → USD × FX).
 //
 //  The color is derived from the sparkline's OWN endpoints (first vs last sample),
 //  independent of the Dashboard's per-tick price-flash color.
@@ -51,15 +44,6 @@ struct PriceSparkline: View {
     /// re-download the same series. (The live price number above updates every
     /// 10s on its own; this is the 24h trend, which moves slowly.)
     private static let refreshInterval: UInt64 = 5 * 60 * 1_000_000_000
-
-    /// Minimum samples for the mempool/DB 24h slice to count as a real INTRADAY
-    /// sparkline rather than a ~2-point daily line. mempool's recent history is
-    /// hourly (~24 pts/24h), but the Supabase `price_history` DB is DAILY — so for
-    /// the 12 currencies mempool doesn't serve (TRY/CZK/IDR/…), a 24h window holds
-    /// at most ~2 daily points, which would draw a flat diagonal line. Requiring
-    /// more than that makes those currencies fall through to the USD-24h × FX
-    /// derivation (which reproduces the correct intraday shape). See `load`.
-    private static let minIntradayPoints = 6
 
     private static let log = Logger(subsystem: "miotares.BitcoinWidgets", category: "Sparkline")
 
@@ -158,56 +142,13 @@ struct PriceSparkline: View {
 
     // MARK: - Data
 
+    /// Same 24h source priority as the price chart's "24H" range (CoinGecko's
+    /// ~5-min series, then mempool's hourly slice, then the USD shape × FX for the
+    /// currencies mempool doesn't serve), via HistoricalPriceStore.
     private func load(forceRefresh: Bool = false) async {
-        // Primary: CoinGecko's trailing-24h chart — ~5-min granularity in a tiny
-        // payload, the best fit for this small 24h sparkline.
-        if let pts = await fetchCoinGecko(), pts.count >= 2 {
-            await apply(pts)
-            return
-        }
-        // Fallback: the shared mempool history (24h slice) — the same cached series
-        // the price-detail chart reads — if CoinGecko was unavailable. Require a
-        // genuinely intraday window (>= minIntradayPoints): for the 12 currencies
-        // mempool doesn't serve, this series is pure DB-DAILY data (~2 points in 24h),
-        // which would draw a flat diagonal line — so too-few points fall through to
-        // the USD-24h × FX derivation below instead of being shown as a "curve".
-        let series = forceRefresh
-            ? await HistoricalPriceStore.shared.refreshedSeries(for: currency)
-            : await HistoricalPriceStore.shared.series(for: currency)
-        if let pts = last24h(from: series), pts.count >= Self.minIntradayPoints {
-            await apply(pts)
-            return
-        }
-        // Final fallback for currencies mempool doesn't serve (BRL/INR/…), whose
-        // series is DB-daily (too sparse for a 24h slice): derive the 24h shape from
-        // the USD history scaled by today's FX ratio. BTC's 24h move is global, so
-        // USD x FX reproduces the correct shape and up/down color.
-        if let pts = await fetchDerived24h(forceRefresh: forceRefresh), pts.count >= 2 {
-            await apply(pts)
-        }
-    }
-
-    /// USD-24h x FX fallback for non-mempool currencies (see `load`).
-    private func fetchDerived24h(forceRefresh: Bool) async -> [Sample]? {
-        guard currency.uppercased() != "USD" else { return nil }
-        let usdSeries = forceRefresh
-            ? await HistoricalPriceStore.shared.refreshedSeries(for: "USD")
-            : await HistoricalPriceStore.shared.series(for: "USD")
-        guard let fx = await HistoricalPriceStore.latestFXRatio(currency: currency), fx > 0,
-              let usd24 = last24h(from: usdSeries), usd24.count >= 2 else { return nil }
-        return usd24.map { Sample(id: $0.id, date: $0.date, value: $0.value * fx) }
-    }
-
-    /// Slice the full ascending history to the trailing 24h and re-index it into
-    /// `Sample`s. Returns nil if there isn't enough data for a line.
-    private func last24h(from series: [HistoricalPriceStore.Point]) -> [Sample]? {
-        guard let latest = series.last?.date else { return nil }
-        let cutoff = latest.addingTimeInterval(-24 * 3_600)
-        let windowed = series.filter { $0.date >= cutoff }
-        guard windowed.count >= 2 else { return nil }
-        return windowed.enumerated().map { index, point in
-            Sample(id: index, date: point.date, value: point.price)
-        }
+        let points = await HistoricalPriceStore.shared.intraday24h(for: currency, forceRefresh: forceRefresh)
+        guard points.count >= 2 else { return }
+        await apply(points.enumerated().map { Sample(id: $0.offset, date: $0.element.date, value: $0.element.price) })
     }
 
     /// Apply a fresh series on the main actor, memoizing the fitted y-extent.
@@ -259,27 +200,6 @@ struct PriceSparkline: View {
         // Heartbeat so a refresh is observable in Console (Logger category
         // "Sparkline"). `.debug` ⇒ no noise in release builds.
         Self.log.debug("Sparkline refreshed [\(currency, privacy: .public)] points=\(pts.count) last=\(pts.last?.value ?? 0)")
-    }
-
-    /// Primary: CoinGecko trailing-24h chart (small payload, ~5-min granularity).
-    private func fetchCoinGecko() async -> [Sample]? {
-        let cur = currency.lowercased()
-        guard let url = URL(string: "https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=\(cur)&days=1") else {
-            return nil
-        }
-        struct Response: Decodable { let prices: [[Double]] }
-        do {
-            let (data, _) = try await URLSession.shared.data(from: url)
-            let decoded = try JSONDecoder().decode(Response.self, from: data)
-            let pts = decoded.prices.enumerated().compactMap { index, pair -> Sample? in
-                guard pair.count == 2, pair[1] > 0 else { return nil }
-                // CoinGecko timestamps are milliseconds since epoch.
-                return Sample(id: index, date: Date(timeIntervalSince1970: pair[0] / 1000), value: pair[1])
-            }
-            return pts
-        } catch {
-            return nil
-        }
     }
 
     // MARK: - Fitted y-extent

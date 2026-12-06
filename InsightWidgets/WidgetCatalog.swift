@@ -206,8 +206,8 @@ struct SupplyWidgetView: View {
     var entry: StatsEntry
     var body: some View {
         Gate(family: family, entry: entry, deepLink: WidgetLink.detail("supply")) { s in
-            let pct = String(format: "%.2f", s.supplyPercent)
-            let mined = String(format: "%.1fM", s.circulatingSupply / 1_000_000)
+            let pct = WidgetFormat.decimal(s.supplyPercent, digits: 2)
+            let mined = WidgetFormat.decimal(s.circulatingSupply / 1_000_000, digits: 1) + "M"
             switch family {
             case .accessoryRectangular:
                 VStack(alignment: .leading, spacing: 2) {
@@ -296,7 +296,7 @@ struct MarketWidgetView: View {
     var entry: StatsEntry
     var body: some View {
         Gate(family: family, entry: entry) { s in
-            let pct = String(format: "%.1f", s.supplyPercent)
+            let pct = WidgetFormat.decimal(s.supplyPercent, digits: 1)
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 6) { BrandLogo(size: 18); HomeLabel("Market") }
                 Spacer(minLength: 10)

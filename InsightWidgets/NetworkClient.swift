@@ -2,18 +2,16 @@
 //  NetworkClient.swift
 //  InsightWidgets
 //
-//  Reads the single cached stats row from the Supabase backend.
-//  ONLY the widgets use this; the main app talks to mempool.space directly.
+//  Reads the single cached stats row (plus sparkline series) from the Supabase
+//  backend. Only the widgets use this; the app talks to mempool.space directly.
+//  The price sparkline additionally comes from CoinGecko's 24h chart (the same
+//  series the app's Dashboard sparkline shows), with the backend RPC as fallback.
 //
 
 import Foundation
 
 enum NetworkClient {
-    private static let endpoint = URL(string:
-        "https://hyyagnnsjbpsehriyafn.supabase.co/rest/v1/network_stats?select=payload&id=eq.1")!
-    private static let sparklineEndpoint = URL(string:
-        "https://hyyagnnsjbpsehriyafn.supabase.co/rest/v1/rpc/network_stats_sparklines")!
-    private static let apiKey = "sb_publishable_FEEoI6sfC_EZ1oLP2E0IJQ_Yftfzrk9"
+    private static let endpoint = BackendConfig.restURL("network_stats?select=payload&id=eq.1")!
 
     private struct Row: Decodable {
         let payload: Payload
@@ -45,18 +43,8 @@ enum NetworkClient {
     }
 
     static func fetchSnapshot() async throws -> NetworkSnapshot {
-        var request = URLRequest(url: endpoint)
-        request.setValue(apiKey, forHTTPHeaderField: "apikey")
-        request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
-        request.timeoutInterval = 10
-
-        let (data, response) = try await URLSession.shared.data(for: request)
-        guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
-            throw URLError(.badServerResponse)
-        }
-        guard let p = try JSONDecoder().decode([Row].self, from: data).first?.payload else {
-            throw URLError(.cannotParseResponse)
-        }
+        let rows: [Row] = try await HTTPClient.decode(BackendConfig.request(endpoint))
+        guard let p = rows.first?.payload else { throw URLError(.cannotParseResponse) }
 
         var snapshot = NetworkSnapshot(
             prices: p.prices.compactMapValues { $0 },
@@ -108,17 +96,7 @@ enum NetworkClient {
     /// Fetches the downsampled trend arrays from the `network_stats_sparklines` RPC.
     /// Returns nil on any failure (the widget then just omits the lines).
     private static func fetchSparklines() async -> Sparklines? {
-        var request = URLRequest(url: sparklineEndpoint)
-        request.setValue(apiKey, forHTTPHeaderField: "apikey")
-        request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
-        request.timeoutInterval = 10
-        do {
-            let (data, response) = try await URLSession.shared.data(for: request)
-            guard let http = response as? HTTPURLResponse, http.statusCode == 200 else { return nil }
-            return try JSONDecoder().decode(Sparklines.self, from: data)
-        } catch {
-            return nil
-        }
+        try? await HTTPClient.decode(BackendConfig.request(BackendConfig.rpcURL("network_stats_sparklines")))
     }
 
     // MARK: - Dense 24h price series (matches the Dashboard sparkline)
@@ -130,15 +108,10 @@ enum NetworkClient {
         guard let url = URL(string:
             "https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=usd&days=1") else { return nil }
         struct Response: Decodable { let prices: [[Double]] }
-        do {
-            let (data, _) = try await URLSession.shared.data(from: url)
-            let decoded = try JSONDecoder().decode(Response.self, from: data)
-            let values = decoded.prices.compactMap { $0.count == 2 && $0[1] > 0 ? $0[1] : nil }
-            guard values.count >= 2 else { return nil }
-            return downsample(values, to: 48)
-        } catch {
-            return nil
-        }
+        guard let decoded = try? await HTTPClient.decode(from: url, as: Response.self, timeout: 10) else { return nil }
+        let values = decoded.prices.compactMap { $0.count == 2 && $0[1] > 0 ? $0[1] : nil }
+        guard values.count >= 2 else { return nil }
+        return downsample(values, to: 48)
     }
 
     /// Evenly-spaced downsample to at most `target` points, always keeping the first

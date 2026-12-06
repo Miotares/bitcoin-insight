@@ -19,11 +19,7 @@ extension Color {
 
 enum WidgetFormat {
     static func price(_ value: Double, currency: String) -> String {
-        let f = NumberFormatter()
-        f.numberStyle = .currency
-        f.currencyCode = currency
-        f.maximumFractionDigits = 0
-        return f.string(from: NSNumber(value: value)) ?? "\(Int(value))"
+        value.formatted(.currency(code: currency).precision(.fractionLength(0)))
     }
 
     /// "BTC/USD $150,000"
@@ -36,18 +32,22 @@ enum WidgetFormat {
     /// tier into a nonsensical "1122.6M".
     static func priceCompact(_ value: Double) -> String {
         switch value {
-        case 1_000_000_000_000...: return String(format: "%.1fT", value / 1_000_000_000_000)
-        case 1_000_000_000...:     return String(format: "%.1fB", value / 1_000_000_000)
-        case 1_000_000...:         return String(format: "%.1fM", value / 1_000_000)
-        case 1_000...:             return String(format: "%.0fK", value / 1_000)
+        case 1_000_000_000_000...: return decimal(value / 1_000_000_000_000, digits: 1) + "T"
+        case 1_000_000_000...:     return decimal(value / 1_000_000_000, digits: 1) + "B"
+        case 1_000_000...:         return decimal(value / 1_000_000, digits: 1) + "M"
+        case 1_000...:             return decimal(value / 1_000, digits: 0) + "K"
         default:                   return String(Int(value))
         }
     }
 
+    /// Decimal with fixed fraction digits in the device locale (1.5 in en_US, 1,5 in de_DE),
+    /// matching `number` and the app's Formatters instead of `String(format:)`'s fixed ".".
+    static func decimal(_ value: Double, digits: Int) -> String {
+        value.formatted(.number.precision(.fractionLength(digits)).grouping(.never))
+    }
+
     static func number(_ value: Int) -> String {
-        let f = NumberFormatter()
-        f.numberStyle = .decimal
-        return f.string(from: NSNumber(value: value)) ?? "\(value)"
+        value.formatted(.number)
     }
 
     static func compact(_ value: Int) -> String { priceCompact(Double(value)) }
@@ -56,32 +56,30 @@ enum WidgetFormat {
         let units = ["H/s", "KH/s", "MH/s", "GH/s", "TH/s", "PH/s", "EH/s", "ZH/s"]
         var v = hps, i = 0
         while v >= 1000 && i < units.count - 1 { v /= 1000; i += 1 }
-        return String(format: "%.0f %@", v, units[i])
+        return "\(decimal(v, digits: 0)) \(units[i])"
     }
 
     static func difficulty(_ d: Double) -> String {
-        if d >= 1e12 { return String(format: "%.1f T", d / 1e12) }
-        if d >= 1e9  { return String(format: "%.1f G", d / 1e9) }
+        if d >= 1e12 { return decimal(d / 1e12, digits: 1) + " T" }
+        if d >= 1e9  { return decimal(d / 1e9, digits: 1) + " G" }
         return number(Int(d))
     }
 
     static func btc(_ sats: Int) -> String {
-        String(format: "%.0f BTC", Double(sats) / 100_000_000)
+        number(Int((Double(sats) / Double(BitcoinConsensus.satsPerBTC)).rounded())) + " BTC"
     }
 }
 
 // MARK: - Derived data (halving + fees)
 
 extension NetworkSnapshot {
-    static let halvingInterval = 210_000
-
-    var blocksIntoEra: Int { blockHeight % Self.halvingInterval }
-    var blocksUntilHalving: Int { Self.halvingInterval - blocksIntoEra }
-    var halvingProgress: Double { Double(blocksIntoEra) / Double(Self.halvingInterval) }
+    var blocksIntoEra: Int { BitcoinConsensus.blocksIntoEpoch(at: blockHeight) }
+    var blocksUntilHalving: Int { BitcoinConsensus.blocksUntilHalving(at: blockHeight) }
+    var halvingProgress: Double { BitcoinConsensus.halvingProgress(at: blockHeight) }
 
     /// Rough ETA assuming 10 min/block.
     var halvingETA: Date {
-        Date().addingTimeInterval(Double(blocksUntilHalving) * 10 * 60)
+        Date().addingTimeInterval(Double(blocksUntilHalving) * BitcoinConsensus.targetBlockSpacing)
     }
 
     /// The fee tiers as mempool presents them (priority): low = 1h, high = next block.
@@ -102,20 +100,13 @@ extension NetworkSnapshot {
     /// selected currency — matches the in-app MoscowTimeDetailView ("sats / 1 <CUR>")
     /// instead of being hardcoded to USD under a "$" label.
     func moscowTime(for currency: String) -> Int {
-        let p = price(for: currency)
-        return p > 0 ? Int(100_000_000 / p) : 0
+        Int(BitcoinConsensus.satsPerFiat(price: price(for: currency)))
     }
 
     /// Circulating supply in BTC, computed from the block height.
-    var circulatingSupply: Double {
-        let interval = 210_000
-        var subsidy = 50.0, supply = 0.0, h = blockHeight
-        while h >= interval { supply += Double(interval) * subsidy; h -= interval; subsidy /= 2 }
-        supply += Double(h) * subsidy
-        return supply
-    }
+    var circulatingSupply: Double { BitcoinConsensus.supplyBTC(afterBlocks: blockHeight) }
 
-    var supplyPercent: Double { circulatingSupply / 21_000_000 * 100 }
+    var supplyPercent: Double { BitcoinConsensus.supplyPercent(afterBlocks: blockHeight) }
 }
 
 // MARK: - Timeline

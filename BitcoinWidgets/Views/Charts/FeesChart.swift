@@ -99,9 +99,6 @@ struct FeesChart: View {
     // PostgREST's 1000-row page cap. Re-fetched per range with that range's `since`.
     // We ask for the RPC's maximum so the client-side bucket means average enough
     // raw snapshots to be steady.
-    private static let rpcEndpoint =
-        "https://hyyagnnsjbpsehriyafn.supabase.co/rest/v1/rpc/fees_history_series"
-    private static let apiKey = "sb_publishable_FEEoI6sfC_EZ1oLP2E0IJQ_Yftfzrk9"
     private static let buckets = 1000
 
     // values order = [fast, halfHour, hour] → [High/red, Medium/orange, Low/green].
@@ -304,8 +301,8 @@ struct FeesChart: View {
     }
 
     /// Averages are fractional: one decimal below 10 sat/vB, whole numbers above.
-    private static func format(_ v: Double) -> String {
-        v < 10 ? String(format: "%.1f", v) : "\(Int(v.rounded()))"
+    nonisolated private static func format(_ v: Double) -> String {
+        v < 10 ? Formatters.formatDecimal(v, fractionDigits: 1) : Formatters.formatAmount(Int(v.rounded()))
     }
 
     // MARK: - Data
@@ -392,52 +389,35 @@ struct FeesChart: View {
 
     private func load() async {
         let requested = range
-        await MainActor.run {
-            isLoading = true
-            failed = false
-        }
+        isLoading = true
+        failed = false
 
-        guard let url = URL(string: Self.rpcEndpoint) else {
-            await MainActor.run { isLoading = false; failed = true }
-            return
-        }
-        var request = URLRequest(url: url)
+        var request = BackendConfig.request(BackendConfig.rpcURL("fees_history_series"), timeout: 12)
         request.httpMethod = "POST"
-        request.setValue(Self.apiKey, forHTTPHeaderField: "apikey")
-        request.setValue("Bearer \(Self.apiKey)", forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.timeoutInterval = 12
         let iso = ISO8601DateFormatter().string(from: since(for: requested))
         request.httpBody = try? JSONSerialization.data(withJSONObject: ["since": iso, "buckets": Self.buckets])
 
         do {
-            let (data, response) = try await URLSession.shared.data(for: request)
-            guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
-                throw URLError(.badServerResponse)
-            }
-            let decoded = try JSONDecoder().decode([FeeEntry].self, from: data)
+            let decoded: [FeeEntry] = try await HTTPClient.decode(request)
             let parsed: [Sample] = decoded
                 .compactMap { e in
                     guard let d = Self.parseDate(e.recorded_at) else { return nil }
                     return Sample(date: d, fast: Double(e.fast), halfHour: Double(e.half_hour), hour: Double(e.hour))
                 }
                 .sorted { $0.date < $1.date }
-            await MainActor.run {
-                self.cache[requested] = parsed
-                // A slower response for a range the user already left must not
-                // overwrite the chart they are now looking at.
-                guard requested == self.range else { return }
-                rebuildRows()
-                self.selectedIndex = nil
-                self.isScrubbing = false
-                self.isLoading = false
-            }
+            cache[requested] = parsed
+            // A slower response for a range the user already left must not
+            // overwrite the chart they are now looking at.
+            guard requested == range else { return }
+            rebuildRows()
+            selectedIndex = nil
+            isScrubbing = false
+            isLoading = false
         } catch {
-            await MainActor.run {
-                guard requested == self.range else { return }
-                self.failed = true
-                self.isLoading = false
-            }
+            guard requested == range else { return }
+            failed = true
+            isLoading = false
         }
     }
 

@@ -28,12 +28,21 @@ final class WalletManager: ObservableObject {
         persist(debounce: false)
     }
 
-    /// Sync progress lands here many times per scan, so the write is coalesced.
-    func updateWallet(_ wallet: Wallet) {
-        if let idx = wallets.firstIndex(where: { $0.id == wallet.id }) {
-            wallets[idx] = wallet
-            persist(debounce: true)
-        }
+    /// The current stored state of a wallet. Sync code reads through here rather
+    /// than through a subscriber's copy, which lags one run-loop behind.
+    func wallet(id: UUID) -> Wallet? {
+        wallets.first { $0.id == id }
+    }
+
+    /// Mutates the stored wallet in place. Sync progress lands here many times per
+    /// scan, so the Keychain write is coalesced. No-op (returns nil) if it was removed
+    /// meanwhile, so a sync finishing after a delete can't resurrect the wallet.
+    @discardableResult
+    func update(id: UUID, _ mutate: (inout Wallet) -> Void) -> Wallet? {
+        guard let idx = wallets.firstIndex(where: { $0.id == id }) else { return nil }
+        mutate(&wallets[idx])
+        persist(debounce: true)
+        return wallets[idx]
     }
 
     func moveWallet(from source: IndexSet, to destination: Int) {

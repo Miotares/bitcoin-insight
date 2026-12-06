@@ -14,6 +14,7 @@ struct ExploreAddressDetailView: View {
     let address: String
 
     @EnvironmentObject var settings: SettingsManager
+    @EnvironmentObject private var network: NetworkStatsStore
     @State private var stats: AddressAPIResponse?
     @State private var txs: [WalletTransaction] = []
     @State private var error: String?
@@ -68,7 +69,7 @@ struct ExploreAddressDetailView: View {
                     .font(.system(size: 34, weight: .bold, design: .rounded))
                     .minimumScaleFactor(0.6)
                     .lineLimit(1)
-                if let fiat = ExploreFormat.fiat(sats: stats.balanceSats, settings: settings) {
+                if let fiat = ExploreFormat.fiat(sats: stats.balanceSats, network: network, currency: settings.preferredCurrency) {
                     Text(fiat).font(.subheadline).foregroundStyle(.secondary)
                 }
             }
@@ -108,7 +109,7 @@ struct ExploreAddressDetailView: View {
                         ForEach(Array(txs.enumerated()), id: \.element.txid) { index, tx in
                             if index > 0 { Divider() }
                             NavigationLink(value: ExploreRoute.tx(txid: tx.txid)) {
-                                AddressTxRow(tx: tx, settings: settings)
+                                AddressTxRow(tx: tx)
                             }
                             .buttonStyle(.plain)
                         }
@@ -132,7 +133,8 @@ struct ExploreAddressDetailView: View {
 
 private struct AddressTxRow: View {
     let tx: WalletTransaction
-    let settings: SettingsManager
+    @EnvironmentObject private var settings: SettingsManager
+    @EnvironmentObject private var network: NetworkStatsStore
 
     private enum Direction { case received, sent, neutral }
 
@@ -188,7 +190,7 @@ private struct AddressTxRow: View {
                 Text(ExploreFormat.btc(sats: abs(tx.valueSats)))
                     .font(.system(.callout, design: .rounded)).fontWeight(.semibold)
                     .monospacedDigit()
-                if let fiat = ExploreFormat.fiat(sats: abs(tx.valueSats), settings: settings) {
+                if let fiat = ExploreFormat.fiat(sats: abs(tx.valueSats), network: network, currency: settings.preferredCurrency) {
                     Text(fiat).font(.caption2).foregroundStyle(.tertiary)
                 }
             }

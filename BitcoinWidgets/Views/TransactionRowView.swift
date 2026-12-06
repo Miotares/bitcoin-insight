@@ -13,7 +13,7 @@ struct TransactionRowView: View {
     var hidden: Bool = false
 
     private var isReceived: Bool { tx.valueSats >= 0 }
-    private var btcValue: Double { Double(abs(tx.valueSats)) / 100_000_000.0 }
+    private var btcValue: Double { Double(abs(tx.valueSats)) / Double(BitcoinConsensus.satsPerBTC) }
     private var fiatValue: Double { btcValue * btcPrice }
 
     var body: some View {

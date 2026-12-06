@@ -3,7 +3,7 @@
 //  BitcoinWidgets
 //
 //  Block detail for the Explore tab. Fetches one enriched block on appear
-//  (reusing the shared `BlockData` decoder and `BlockStatCard`), and reads the
+//  (reusing the shared `BlockData` decoder and `DetailStatCard`), and reads the
 //  confirmation depth from the tip height the Dashboard already polls — so no
 //  extra request just to show "N confirmations".
 //
@@ -14,6 +14,7 @@ struct ExploreBlockDetailView: View {
     let hash: String
 
     @EnvironmentObject var settings: SettingsManager
+    @EnvironmentObject private var network: NetworkStatsStore
     @State private var block: BlockData?
     @State private var error: String?
 
@@ -91,7 +92,7 @@ struct ExploreBlockDetailView: View {
     )
 
     private var confirmations: Int? {
-        let tip = settings.observedBlockHeight
+        let tip = network.blockHeight
         guard tip > 0, let height = block?.height, tip >= height else { return nil }
         return tip - height + 1
     }
@@ -134,14 +135,14 @@ struct ExploreBlockDetailView: View {
             .padding(.top, 32)
             .onAppear { glowPulse = true }
 
-            // Stats grid (reuses BlockStatCard from the Dashboard block screen)
+            // Stats grid (same tiles as the Dashboard block screen)
             LazyVGrid(columns: [GridItem(.flexible(), spacing: Theme.Spacing.lg),
                                 GridItem(.flexible(), spacing: Theme.Spacing.lg)],
                       spacing: Theme.Spacing.lg) {
-                BlockStatCard(title: "Transactions", value: Formatters.formatAmount(block.tx_count))
-                BlockStatCard(title: "Size", value: Formatters.formatBytesToMB(block.size) + " MB")
-                BlockStatCard(title: "Weight", value: Formatters.formatBytesToMB(block.weight) + " MWU")
-                BlockStatCard(title: "Difficulty", value: Formatters.formatDifficulty(block.difficulty))
+                DetailStatCard(title: "Transactions", value: Formatters.formatAmount(block.txCount), haptics: false)
+                DetailStatCard(title: "Size", value: Formatters.formatBytesToMB(block.size) + " MB", haptics: false)
+                DetailStatCard(title: "Weight", value: Formatters.formatBytesToMB(block.weight) + " MWU", haptics: false)
+                DetailStatCard(title: "Difficulty", value: Formatters.formatDifficulty(block.difficulty), haptics: false)
             }
             .padding(.horizontal, Theme.Spacing.xl)
 
@@ -151,14 +152,14 @@ struct ExploreBlockDetailView: View {
                     KeyValueRow(title: "Mined by", value: pool)
                     Divider()
                 }
-                KeyValueRow(title: "Block Reward", value: Formatters.formatBTC(Double(block.reward) / 100_000_000.0))
+                KeyValueRow(title: "Block Reward", value: Formatters.formatBTC(block.rewardBTC))
                 Divider()
-                KeyValueRow(title: "Total Volume", value: String(format: "%.2f BTC", Double(block.total_out) / 100_000_000.0))
+                KeyValueRow(title: "Total Volume", value: Formatters.formatLightningBTC(block.totalOutBTC))
                 Divider()
-                KeyValueRow(title: "Total Fees", value: Formatters.formatBTC(Double(block.totalFees) / 100_000_000.0))
-                if let median = block.medianFee {
+                KeyValueRow(title: "Total Fees", value: Formatters.formatBTC(block.totalFeesBTC))
+                if let median = block.medianFeeRateText {
                     Divider()
-                    KeyValueRow(title: "Median Fee", value: "\(Int(median.rounded())) sat/vB")
+                    KeyValueRow(title: "Median Fee", value: median)
                 }
             }
             // padding: 0 so the row labels line up flush-left with the stat grid above.
@@ -188,7 +189,7 @@ struct ExploreBlockDetailView: View {
     @ViewBuilder
     private func transactionsSection(_ block: BlockData) -> some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
-            Text("TRANSACTIONS · \(Formatters.formatAmount(block.tx_count))")
+            Text("TRANSACTIONS · \(Formatters.formatAmount(block.txCount))")
                 .font(.caption).fontWeight(.bold)
                 .foregroundStyle(.secondary).tracking(1.5)
                 .padding(.horizontal, Theme.Spacing.xl)
@@ -245,7 +246,7 @@ struct ExploreBlockDetailView: View {
                         }
                         .buttonStyle(.plain)
                         .disabled(txLoading)
-                    } else if !txExhausted && txs.count < block.tx_count {
+                    } else if !txExhausted && txs.count < block.txCount {
                         Divider()
                         Button {
                             Task { await loadMoreTxs() }
@@ -290,7 +291,7 @@ private struct BlockTxRow: View {
                     .foregroundStyle(tx.isCoinbase ? Color.bitcoinOrange : .primary)
                     .lineLimit(1)
                 if !tx.isCoinbase, tx.fee != nil {
-                    Text(String(format: "%.1f sat/vB", tx.feeRate))
+                    Text(Formatters.formatDecimal(tx.feeRate, fractionDigits: 1) + " sat/vB")
                         .font(.caption2).foregroundStyle(.tertiary)
                 }
             }

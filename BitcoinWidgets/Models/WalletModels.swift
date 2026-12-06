@@ -5,7 +5,10 @@
 
 import Foundation
 
-enum WalletType: String, Codable {
+// `nonisolated`: plain value types, used by the off-main sync helpers
+// (TransactionMerger, WalletKeyValidator) and unit tests, not only by views.
+
+nonisolated enum WalletType: String, Codable {
     case xpub
     case ypub
     case zpub
@@ -23,7 +26,7 @@ enum WalletType: String, Codable {
     var isHDWallet: Bool { self != .singleAddress }
 }
 
-struct WalletAddress: Identifiable, Codable {
+nonisolated struct WalletAddress: Identifiable, Codable {
     let id: UUID
     let address: String
     let derivationIndex: Int?   // nil for single addresses
@@ -37,7 +40,7 @@ struct WalletAddress: Identifiable, Codable {
     var mempoolTxCount: Int? = nil
 }
 
-struct WalletTransaction: Identifiable, Codable {
+nonisolated struct WalletTransaction: Identifiable, Codable {
     var id: String { txid }
     let txid: String
     var confirmed: Bool
@@ -57,18 +60,21 @@ struct WalletTransaction: Identifiable, Codable {
     func merging(_ newer: WalletTransaction) -> WalletTransaction {
         guard let old = addressDeltas, let new = newer.addressDeltas else { return newer }
         var merged = newer
-        merged.addressDeltas = old.merging(new) { _, fresh in fresh }
-        merged.valueSats = merged.addressDeltas!.values.reduce(0, +)
+        let deltas = old.merging(new) { _, fresh in fresh }
+        merged.addressDeltas = deltas
+        merged.valueSats = deltas.values.reduce(0, +)
         return merged
     }
 }
 
-struct Wallet: Identifiable, Codable {
+nonisolated struct Wallet: Identifiable, Codable {
     let id: UUID
     var name: String
     var publicKey: String       // xpub, ypub, zpub, or address
     var type: WalletType
-    var colorHex: String        // e.g. "#F79326"
+    /// Legacy: the colour UI was removed, but the field stays so existing saved
+    /// wallets still decode. New wallets get `Wallet.neutralColorHex`.
+    var colorHex: String
     var addresses: [WalletAddress]
     var transactions: [WalletTransaction]
     var lastScanned: Date?
@@ -80,16 +86,16 @@ struct Wallet: Identifiable, Codable {
         case id, name, publicKey, type, colorHex, addresses, transactions, lastScanned
     }
 
+    static let neutralColorHex = "#8E8E93"
+
     var totalBalanceSats: Int {
         addresses.reduce(0) { $0 + $1.balanceSats }
     }
 
+    /// Unconfirmed (no block time) first, then newest confirmed. The old
+    /// comparator returned true for two unconfirmed txs, which is not a valid
+    /// strict ordering for `sorted(by:)`.
     var sortedTransactions: [WalletTransaction] {
-        transactions.sorted {
-            // Unconfirmed (nil blockTime) first, then newest confirmed
-            if $0.blockTime == nil { return true }
-            if $1.blockTime == nil { return false }
-            return $0.blockTime! > $1.blockTime!
-        }
+        transactions.sorted { ($0.blockTime ?? .max) > ($1.blockTime ?? .max) }
     }
 }

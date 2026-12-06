@@ -13,6 +13,7 @@ import SwiftUI
 
 struct WalletTabGate: View {
     @EnvironmentObject var settings: SettingsManager
+    @EnvironmentObject private var session: WalletSession
     @Environment(\.scenePhase) private var scenePhase
 
     @State private var isAuthenticating = false
@@ -24,7 +25,7 @@ struct WalletTabGate: View {
         // WalletTabView / its WalletViewModel mid-scan. The snapshot privacy cover is
         // an OVERLAY on top — see `privacyCover`.
         Group {
-            if settings.walletLocked {
+            if session.walletLocked {
                 WalletLockView(
                     isAuthenticating: isAuthenticating,
                     didFail: didFail,
@@ -61,14 +62,14 @@ struct WalletTabGate: View {
     /// Unlock button — never automatically — and guarded so a second tap while a
     /// prompt is already in flight is ignored.
     private func authenticate() {
-        guard settings.walletLocked, !isAuthenticating else { return }
+        guard session.walletLocked, !isAuthenticating else { return }
         isAuthenticating = true
         didFail = false
         Task { @MainActor in
             let success = await BiometricAuthService.authenticate(reason: "Unlock your wallet")
             isAuthenticating = false
             if success {
-                withAnimation(.easeOut(duration: 0.25)) { settings.isWalletUnlocked = true }
+                withAnimation(.easeOut(duration: 0.25)) { session.isWalletUnlocked = true }
             } else {
                 didFail = true
             }

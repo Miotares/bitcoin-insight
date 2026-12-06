@@ -13,6 +13,7 @@ struct ExploreTxDetailView: View {
     let txid: String
 
     @EnvironmentObject var settings: SettingsManager
+    @EnvironmentObject private var network: NetworkStatsStore
     @State private var tx: TxDetail?
     @State private var error: String?
 
@@ -53,7 +54,7 @@ struct ExploreTxDetailView: View {
     }
 
     private func confirmations(_ tx: TxDetail) -> Int? {
-        let tip = settings.observedBlockHeight
+        let tip = network.blockHeight
         guard tx.status.confirmed, tip > 0, let height = tx.status.block_height, tip >= height else { return nil }
         return tip - height + 1
     }
@@ -118,13 +119,13 @@ struct ExploreTxDetailView: View {
     private func statsCard(_ tx: TxDetail) -> some View {
         VStack(spacing: 0) {
             KeyValueRow(title: "Amount", value: ExploreFormat.btc(sats: tx.outputTotal))
-            if let fiat = ExploreFormat.fiat(sats: tx.outputTotal, settings: settings) {
+            if let fiat = ExploreFormat.fiat(sats: tx.outputTotal, network: network, currency: settings.preferredCurrency) {
                 KeyValueRow(title: "Value", value: fiat, valueColor: .secondary)
             }
             Divider()
             if let fee = tx.fee {
                 KeyValueRow(title: "Fee", value: Formatters.formatSats(fee))
-                KeyValueRow(title: "Fee rate", value: String(format: "%.1f sat/vB", tx.feeRate), valueColor: feeColor(tx.feeRate))
+                KeyValueRow(title: "Fee rate", value: Formatters.formatDecimal(tx.feeRate, fractionDigits: 1) + " sat/vB", valueColor: feeColor(tx.feeRate))
                 Divider()
             }
             KeyValueRow(title: "Size", value: "\(Formatters.formatAmount(tx.size)) B")
@@ -163,7 +164,7 @@ struct ExploreTxDetailView: View {
             VStack(spacing: 0) {
                 ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
                     if index > 0 { Divider() }
-                    TxIORow(row: row, settings: settings)
+                    TxIORow(row: row)
                 }
                 if count > rows.count {
                     Divider()
@@ -201,7 +202,8 @@ private struct IORowData: Identifiable {
 
 private struct TxIORow: View {
     let row: IORowData
-    let settings: SettingsManager
+    @EnvironmentObject private var settings: SettingsManager
+    @EnvironmentObject private var network: NetworkStatsStore
 
     var body: some View {
         if let address = row.address {
@@ -227,7 +229,7 @@ private struct TxIORow: View {
                     Text(ExploreFormat.middleTruncate(address))
                         .font(.system(.callout, design: .monospaced))
                         .lineLimit(1)
-                    if let fiat = ExploreFormat.fiat(sats: row.valueSats, settings: settings) {
+                    if let fiat = ExploreFormat.fiat(sats: row.valueSats, network: network, currency: settings.preferredCurrency) {
                         Text(fiat).font(.caption2).foregroundStyle(.tertiary)
                     }
                 } else {
