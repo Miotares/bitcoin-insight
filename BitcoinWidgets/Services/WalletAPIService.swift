@@ -8,7 +8,7 @@ import os
 
 enum WalletAPIError: Error, LocalizedError {
     case invalidURL
-    case networkError(Error)
+    case invalidResponse          // not an HTTP response
     case httpError(Int, String)   // status code + body
     case decodingError(String)    // raw response for debugging
     case serverUnreachable        // no backend answers at all (down / blocked network)
@@ -17,8 +17,8 @@ enum WalletAPIError: Error, LocalizedError {
         switch self {
         case .invalidURL:
             return "Invalid URL"
-        case .networkError(let e):
-            return "Network error: \(e.localizedDescription)"
+        case .invalidResponse:
+            return "Unexpected response from the server."
         case .httpError(let code, let body):
             return "API error \(code): \(body.prefix(200))"
         case .decodingError(let body):
@@ -366,10 +366,7 @@ struct WalletAPIService {
 
             case .success(let (data, response)):
                 guard let http = response as? HTTPURLResponse else {
-                    throw WalletAPIError.networkError(
-                        NSError(domain: "WalletAPI", code: 0,
-                                userInfo: [NSLocalizedDescriptionKey: "Non-HTTP response"])
-                    )
+                    throw WalletAPIError.invalidResponse
                 }
 
                 switch http.statusCode {
