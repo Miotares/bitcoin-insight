@@ -3029,60 +3029,60 @@
         }
       }
     },
-    "Sats per unit of fiat." : {
+    "Sats per US dollar." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sats pro Einheit Fiatgeld."
+            "value" : "Sats pro US-Dollar."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sats por unidad de moneda fiat."
+            "value" : "Sats por dólar estadounidense."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sats par unité de monnaie fiat."
+            "value" : "Sats par dollar américain."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sats por unidade de moeda fiduciária."
+            "value" : "Sats por dólar americano."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sats per unità di valuta fiat."
+            "value" : "Sats per dollaro statunitense."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "法定通貨1単位あたりのsats。"
+            "value" : "1米ドルあたりのsats。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "법정화폐 1단위당 sats."
+            "value" : "미화 1달러당 sats."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每单位法币可买的聪数。"
+            "value" : "每 1 美元可买的聪数。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每單位法幣可買的聰數。"
+            "value" : "每 1 美元可買的聰數。"
           }
         }
       }

@@ -96,11 +96,10 @@ extension NetworkSnapshot {
 // MARK: - Derived (market + supply)
 
 extension NetworkSnapshot {
-    /// Sats per 1 unit of the given fiat currency (Moscow Time). Honors the user's
-    /// selected currency — matches the in-app MoscowTimeDetailView ("sats / 1 <CUR>")
-    /// instead of being hardcoded to USD under a "$" label.
-    func moscowTime(for currency: String) -> Int {
-        Int(BitcoinConsensus.satsPerFiat(price: price(for: currency)))
+    /// Moscow Time: sats per 1 US dollar. USD by definition, so it ignores the
+    /// user's selected currency (same as the in-app Dashboard card and detail view).
+    var moscowTime: Int {
+        Int(BitcoinConsensus.satsPerFiat(price: price(for: FiatCurrency.usd.code)))
     }
 
     /// Circulating supply in BTC, computed from the block height.
@@ -250,7 +249,7 @@ struct MoscowWidget: Widget {
             MoscowWidgetView(entry: entry).containerBackground(.fill.tertiary, for: .widget)
         }
         .configurationDisplayName("Moscow Time")
-        .description("Sats per unit of fiat.")
+        .description("Sats per US dollar.")
         .supportedFamilies([.systemSmall, .accessoryInline, .accessoryRectangular])
     }
 }

@@ -394,7 +394,7 @@ struct MoscowTimeWidget: View {
                 CardChevron()
             }
             HStack(alignment: .firstTextBaseline) {
-                Text(verbatim: "\(moscowTime)")
+                Text(verbatim: Formatters.formatAmount(moscowTime))
                     .font(.system(.title2, design: .rounded).weight(.bold))
                     .monospacedDigit()
                     .contentTransition(.numericText())

@@ -33,18 +33,18 @@ struct MoscowWidgetView: View {
         Gate(family: family, entry: entry, deepLink: WidgetLink.detail("moscow")) { s in
             switch family {
             case .accessoryInline:
-                Text(verbatim: "\(WidgetFormat.number(s.moscowTime(for: entry.currency))) sats/\(entry.currency.uppercased())")
+                Text(verbatim: "\(WidgetFormat.number(s.moscowTime)) sats/$")
             case .accessoryRectangular:
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Moscow Time").fontWeight(.semibold)
-                    Text(verbatim: "\(WidgetFormat.number(s.moscowTime(for: entry.currency))) sats/\(entry.currency.uppercased())")
+                    Text(verbatim: "\(WidgetFormat.number(s.moscowTime)) sats/$")
                 }.font(.caption)
             default:
                 VStack(alignment: .leading, spacing: 0) {
                     HomeLabel("Moscow Time")
                     Spacer(minLength: 6)
-                    BigValue(text: WidgetFormat.number(s.moscowTime(for: entry.currency)), size: 30)
-                    Text(verbatim: "sats / \(entry.currency.uppercased())").font(.caption2).foregroundStyle(.secondary)
+                    BigValue(text: WidgetFormat.number(s.moscowTime), size: 30)
+                    Text(verbatim: "sats / $").font(.caption2).foregroundStyle(.secondary)
                     if let series = s.moscowSeries {
                         Spacer(minLength: 8)
                         WidgetSparkline(values: series)
@@ -303,7 +303,7 @@ struct MarketWidgetView: View {
                 HStack(alignment: .top, spacing: 0) {
                     StatBlock(label: "Price", value: WidgetFormat.price(s.price(for: entry.currency), currency: entry.currency))
                     Spacer()
-                    StatBlock(label: "Moscow", value: WidgetFormat.number(s.moscowTime(for: entry.currency)), sub: "sats/\(entry.currency.uppercased())")
+                    StatBlock(label: "Moscow", value: WidgetFormat.number(s.moscowTime), sub: "sats/$")
                     Spacer()
                     StatBlock(label: "Supply", value: "\(pct)%")
                 }
@@ -343,7 +343,7 @@ struct OverviewWidgetView: View {
                     Spacer()
                     StatBlock(label: "Mempool", value: String(localized: "\(WidgetFormat.compact(s.mempoolCount)) txs"))
                     Spacer()
-                    StatBlock(label: "Moscow", value: WidgetFormat.number(s.moscowTime(for: entry.currency)), sub: "sats/\(entry.currency.uppercased())")
+                    StatBlock(label: "Moscow", value: WidgetFormat.number(s.moscowTime), sub: "sats/$")
                 }
                 Spacer(minLength: 0)
             }

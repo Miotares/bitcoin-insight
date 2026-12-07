@@ -2,9 +2,10 @@
 //  MoscowTimeDetailView.swift
 //  BitcoinWidgets
 //
-//  Opened by tapping the Moscow Time card on the Dashboard. Shows the current
-//  Moscow Time (sats per 1 unit of the preferred fiat), the same for a few other
-//  currencies (all from NetworkStatsStore) and the historical Moscow-Time chart.
+//  Opened by tapping the Moscow Time card on the Dashboard. Moscow Time is
+//  defined as sats per 1 US dollar, so the hero and the chart always use USD,
+//  whatever currency the user picked (same as the Dashboard card and widgets).
+//  The grid below shows sats per unit of the user's currency and a few others.
 //
 
 import SwiftUI
@@ -14,8 +15,13 @@ struct MoscowTimeDetailView: View {
     @EnvironmentObject private var network: NetworkStatsStore
     @State private var isScrubbingChart = false
 
+    /// The preferred currency first (unless it is USD, which the hero already
+    /// shows), then the reference currencies; four in total.
     private var gridCurrencies: [FiatCurrency] {
-        Array(FiatCurrency.referenceOrder.filter { $0 != settings.currency }.prefix(4))
+        let preferred = settings.currency
+        let others = FiatCurrency.referenceOrder.filter { $0 != .usd && $0 != preferred }
+        let candidates: [FiatCurrency] = preferred == .usd ? others : [preferred] + others
+        return Array(candidates.prefix(4))
     }
 
     private func moscow(_ code: String) -> String {
@@ -23,9 +29,8 @@ struct MoscowTimeDetailView: View {
     }
 
     var body: some View {
-        let code = settings.currency.code
         DetailScreen(title: "Moscow Time", isScrubbing: isScrubbingChart) {
-            DetailHero(caption: "Moscow Time", value: moscow(code), subtitle: "sats / 1 \(code)", subtitleFont: .caption, size: 46)
+            DetailHero(caption: "Moscow Time", value: moscow(FiatCurrency.usd.code), subtitle: "sats / $", subtitleFont: .caption, size: 46)
 
             DetailStatGrid {
                 ForEach(gridCurrencies) { currency in
@@ -33,7 +38,7 @@ struct MoscowTimeDetailView: View {
                 }
             }
 
-            MoscowTimeChart(currency: code, isScrubbing: $isScrubbingChart)
+            MoscowTimeChart(isScrubbing: $isScrubbingChart)
                 .padding(.horizontal)
         }
     }
