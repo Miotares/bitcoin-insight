@@ -66,7 +66,7 @@ struct WalletTabGate: View {
         isAuthenticating = true
         didFail = false
         Task { @MainActor in
-            let success = await BiometricAuthService.authenticate(reason: "Unlock your wallet")
+            let success = await BiometricAuthService.authenticate(reason: String(localized: "Unlock your wallet"))
             isAuthenticating = false
             if success {
                 withAnimation(.easeOut(duration: 0.25)) { session.isWalletUnlocked = true }
@@ -112,7 +112,7 @@ struct WalletLockView: View {
         }
     }
 
-    private static func unlockLabel(for kind: BiometricAuthService.BiometryKind) -> String {
+    private static func unlockLabel(for kind: BiometricAuthService.BiometryKind) -> LocalizedStringKey {
         switch kind {
         case .faceID:  return "Unlock with Face ID"
         case .touchID: return "Unlock with Touch ID"

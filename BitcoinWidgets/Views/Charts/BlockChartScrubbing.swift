@@ -43,7 +43,7 @@ enum BlockChartScrub {
     /// and its projected month/year — "Block 1.234.567 · ≈ Mai 2150".
     static func context(forHeight height: Int, currentHeight: Int) -> String {
         let date = estimatedDate(forHeight: height, currentHeight: currentHeight)
-        return "Block \(Formatters.formatAmount(height)) · ≈ \(date.formatted(.dateTime.month(.abbreviated).year()))"
+        return String(localized: "Block \(Formatters.formatAmount(height)) · ≈ \(date.formatted(.dateTime.month(.abbreviated).year()))")
     }
 }
 
@@ -60,7 +60,7 @@ struct BlockScrubSample: Equatable {
 /// crossfade — only opacity animates — so swapping the title for the readout never
 /// reflows the card. Mirrors the header pattern in HashrateChart / MempoolChart.
 struct BlockScrubHeader: View {
-    let title: String
+    let title: LocalizedStringKey
     let sample: BlockScrubSample?
 
     var body: some View {

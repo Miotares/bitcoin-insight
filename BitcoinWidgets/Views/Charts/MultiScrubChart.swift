@@ -340,7 +340,7 @@ struct MultiScrubChart: View {
             if showsXAxis {
                 AxisMarks(values: .automatic(desiredCount: 4)) { _ in
                     AxisValueLabel {
-                        Text(" ")
+                        Text(verbatim: " ")
                             .font(.caption2)
                             .foregroundStyle(.clear)
                     }
@@ -366,7 +366,7 @@ struct MultiScrubChart: View {
                     RoundedRectangle(cornerRadius: 2, style: .continuous)
                         .fill(s.color)
                         .frame(width: 10, height: 10)
-                    Text(s.label)
+                    Text(LocalizedStringKey(s.label))
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }

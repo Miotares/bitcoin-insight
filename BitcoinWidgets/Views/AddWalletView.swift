@@ -32,7 +32,7 @@ struct AddWalletView: View {
                             Text("WATCH-ONLY")
                                 .font(.caption).fontWeight(.semibold).tracking(0.8)
                                 .foregroundStyle(Theme.Accent.brand)
-                            Text("Enter your **xpub, ypub, zpub** or a **Bitcoin address** — never a private key. It stays read-only; balances come from **mempool.space** (or **Blockstream** if mempool.space is unreachable), so your addresses are visible to them.")
+                            Text("Enter your **xpub, ypub, zpub** or a **Bitcoin address**, never a private key. It stays read-only; balances come from **mempool.space** (or **Blockstream** if mempool.space is unreachable), so your addresses are visible to them.")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -75,11 +75,11 @@ struct AddWalletView: View {
 
                             if !publicKey.isEmpty {
                                 if privateKeyDetected {
-                                    Text("Private key detected — never enter your private key here.")
+                                    Text("Private key detected. Never enter your private key here.")
                                         .font(.caption).foregroundStyle(Theme.Accent.down)
                                         .fixedSize(horizontal: false, vertical: true)
                                 } else {
-                                    Text(viewModel.isValidInput(publicKey) ? detectedType.displayName : "Invalid format")
+                                    Text(viewModel.isValidInput(publicKey) ? detectedType.displayName : String(localized: "Invalid format"))
                                         .font(.caption)
                                         .foregroundStyle(viewModel.isValidInput(publicKey) ? Theme.Accent.up : Theme.Accent.down)
                                 }

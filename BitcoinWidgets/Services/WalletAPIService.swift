@@ -18,13 +18,13 @@ enum WalletAPIError: Error, LocalizedError {
         case .invalidURL:
             return "Invalid URL"
         case .invalidResponse:
-            return "Unexpected response from the server."
+            return String(localized: "Unexpected response from the server.")
         case .httpError(let code, let body):
-            return "API error \(code): \(body.prefix(200))"
+            return String(localized: "API error \(code): \(String(body.prefix(200)))")
         case .decodingError(let body):
-            return "Unexpected API response: \(body.prefix(200))"
+            return String(localized: "Unexpected API response: \(String(body.prefix(200)))")
         case .serverUnreachable:
-            return "The Bitcoin servers (mempool.space, Blockstream) aren't reachable from this network right now. Try again later or switch networks (e.g. Wi-Fi ↔ mobile data)."
+            return String(localized: "The Bitcoin servers (mempool.space, Blockstream) aren't reachable from this network right now. Try again later or switch networks (e.g. Wi-Fi ↔ mobile data).")
         }
     }
 }

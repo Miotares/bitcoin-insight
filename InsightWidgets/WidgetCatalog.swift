@@ -33,18 +33,18 @@ struct MoscowWidgetView: View {
         Gate(family: family, entry: entry, deepLink: WidgetLink.detail("moscow")) { s in
             switch family {
             case .accessoryInline:
-                Text("\(WidgetFormat.number(s.moscowTime(for: entry.currency))) sats/\(entry.currency.uppercased())")
+                Text(verbatim: "\(WidgetFormat.number(s.moscowTime(for: entry.currency))) sats/\(entry.currency.uppercased())")
             case .accessoryRectangular:
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Moscow Time").fontWeight(.semibold)
-                    Text("\(WidgetFormat.number(s.moscowTime(for: entry.currency))) sats/\(entry.currency.uppercased())")
+                    Text(verbatim: "\(WidgetFormat.number(s.moscowTime(for: entry.currency))) sats/\(entry.currency.uppercased())")
                 }.font(.caption)
             default:
                 VStack(alignment: .leading, spacing: 0) {
                     HomeLabel("Moscow Time")
                     Spacer(minLength: 6)
                     BigValue(text: WidgetFormat.number(s.moscowTime(for: entry.currency)), size: 30)
-                    Text("sats / \(entry.currency.uppercased())").font(.caption2).foregroundStyle(.secondary)
+                    Text(verbatim: "sats / \(entry.currency.uppercased())").font(.caption2).foregroundStyle(.secondary)
                     if let series = s.moscowSeries {
                         Spacer(minLength: 8)
                         WidgetSparkline(values: series)
@@ -58,13 +58,13 @@ struct MoscowWidgetView: View {
 // MARK: - Fees
 
 private struct FeeLine: View {
-    let name: String, value: Int, color: Color
+    let name: LocalizedStringKey, value: Int, color: Color
     var body: some View {
         HStack {
             Text(name).foregroundStyle(.secondary)
             Spacer()
-            Text("\(value)").fontWeight(.semibold).foregroundStyle(color)
-            Text("sat/vB").font(.caption2).foregroundStyle(.tertiary)
+            Text(verbatim: "\(value)").fontWeight(.semibold).foregroundStyle(color)
+            Text(verbatim: "sat/vB").font(.caption2).foregroundStyle(.tertiary)
         }.font(.caption)
     }
 }
@@ -176,7 +176,7 @@ struct PriceChartWidgetView: View {
             case .accessoryRectangular:
                 HStack(alignment: .center, spacing: 8) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("BTC/\(entry.currency.uppercased())").fontWeight(.semibold)
+                        Text(verbatim: "BTC/\(entry.currency.uppercased())").fontWeight(.semibold)
                         Text(WidgetFormat.price(price, currency: entry.currency))
                     }.font(.caption).lineLimit(1)
                     if let series = s.priceUsdSeries {
@@ -212,7 +212,7 @@ struct SupplyWidgetView: View {
             case .accessoryRectangular:
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Circulating supply").fontWeight(.semibold)
-                    Text("\(pct)% · \(mined) BTC")
+                    Text(verbatim: "\(pct)% · \(mined) BTC")
                 }.font(.caption)
             default:
                 VStack(alignment: .leading, spacing: 0) {
@@ -221,7 +221,7 @@ struct SupplyWidgetView: View {
                     BigValue(text: "\(pct)%", size: 30)
                     Spacer(minLength: 6)
                     ProgressView(value: s.supplyPercent, total: 100).tint(Color.btcOrange)
-                    Text("\(mined) / 21M BTC").font(.caption2).foregroundStyle(.secondary)
+                    Text(verbatim: "\(mined) / 21M BTC").font(.caption2).foregroundStyle(.secondary)
                         .padding(.top, 4)
                 }
             }
@@ -281,7 +281,7 @@ struct MiningWidgetView: View {
                     StatBlock(label: "Difficulty", value: WidgetFormat.difficulty(s.difficulty))
                     Spacer()
                     StatBlock(label: "Next adj.", value: "\(Int(s.adjustmentProgress))%",
-                              sub: "\(WidgetFormat.number(s.adjustmentRemainingBlocks)) blocks")
+                              sub: String(localized: "\(WidgetFormat.number(s.adjustmentRemainingBlocks)) blocks"))
                 }
                 Spacer(minLength: 0)
             }
@@ -341,7 +341,7 @@ struct OverviewWidgetView: View {
                 HStack(alignment: .top, spacing: 0) {
                     StatBlock(label: "Hashrate", value: WidgetFormat.hashrate(s.hashrate))
                     Spacer()
-                    StatBlock(label: "Mempool", value: "\(WidgetFormat.compact(s.mempoolCount)) txs")
+                    StatBlock(label: "Mempool", value: String(localized: "\(WidgetFormat.compact(s.mempoolCount)) txs"))
                     Spacer()
                     StatBlock(label: "Moscow", value: WidgetFormat.number(s.moscowTime(for: entry.currency)), sub: "sats/\(entry.currency.uppercased())")
                 }

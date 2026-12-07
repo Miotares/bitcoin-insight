@@ -25,7 +25,7 @@ struct LightningChart: View {
 
         var id: String { rawValue }
 
-        var title: String {
+        var title: LocalizedStringKey {
             switch self {
             case .capacity: return "LIGHTNING CAPACITY"
             case .channels: return "CHANNEL COUNT"
@@ -82,7 +82,7 @@ struct LightningChart: View {
             isScrubbing: $isScrubbing
         ) {
             Picker("Metric", selection: $metric) {
-                ForEach(Metric.allCases) { Text($0.rawValue).tag($0) }
+                ForEach(Metric.allCases) { Text(LocalizedStringKey($0.rawValue)).tag($0) }
             }
             .pickerStyle(.segmented)
         }

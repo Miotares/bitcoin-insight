@@ -180,7 +180,7 @@ struct HalvingRewardChart: View {
                      AxisTick(stroke: StrokeStyle(lineWidth: 0))
                     
                      AxisValueLabel {
-                         Text(intValue == 0 ? "0" : "\(intValue / 1_000_000)M")
+                         Text(verbatim: intValue == 0 ? "0" : "\(intValue / 1_000_000)M")
                              .font(.system(size: 9))
                              .foregroundStyle(.secondary)
                      }

@@ -157,10 +157,11 @@ struct DashboardView: View {
 
 /// Small uppercase, tracked section label (the app's only "header" treatment).
 struct SectionLabel: View {
-    let text: String
-    init(_ text: String) { self.text = text }
+    let text: LocalizedStringKey
+    init(_ text: LocalizedStringKey) { self.text = text }
     var body: some View {
-        Text(text.uppercased())
+        Text(text)
+            .textCase(.uppercase)
             .font(.caption).fontWeight(.semibold).tracking(0.8)
             .foregroundStyle(.secondary)
             .lineLimit(1)
@@ -184,7 +185,7 @@ struct PriceHeroCard: View {
     var body: some View {
         HStack(alignment: .bottom, spacing: Theme.Spacing.md) {
             VStack(alignment: .leading, spacing: 6) {
-                Text("BTC / \(currency.uppercased())")
+                Text(verbatim: "BTC / \(currency.uppercased())")
                     .font(.caption).fontWeight(.semibold).tracking(0.8)
                     .foregroundStyle(.secondary)
 
@@ -232,9 +233,9 @@ extension PriceHeroCard {
 // MARK: - Stat tiles (flat)
 
 struct StatCard: View {
-    let title: String
+    let title: LocalizedStringKey
     let value: String
-    var subtitle: String? = nil
+    var subtitle: LocalizedStringKey? = nil
     let route: DashboardRoute
 
     var body: some View {
@@ -296,7 +297,7 @@ struct BlockHeightStatCard: View {
                         .onChange(of: value) { _, _ in Haptics.notification(.success) }
 
                     if showPlusOne {
-                        Text("+1")
+                        Text(verbatim: "+1")
                             .font(.caption).fontWeight(.bold)
                             .foregroundStyle(Theme.Accent.up)
                             .offset(x: 80, y: -15)
@@ -345,7 +346,7 @@ struct FeeRowView: View {
 }
 
 struct FeeItem: View {
-    let title: String
+    let title: LocalizedStringKey
     let value: Int
     let color: Color
 
@@ -353,7 +354,7 @@ struct FeeItem: View {
         VStack(spacing: 4) {
             Text(title).font(.caption).foregroundStyle(.secondary)
             AnimatedFeeText(value: value, color: color)
-            Text("sat/vB").font(.unit).foregroundStyle(.secondary)
+            Text(verbatim: "sat/vB").font(.unit).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity)
     }
@@ -365,7 +366,7 @@ struct AnimatedFeeText: View {
     @State private var direction: Int = 0
 
     var body: some View {
-        Text("\(value)")
+        Text(verbatim: "\(value)")
             .font(.system(.title3, design: .rounded).weight(.bold))
             .foregroundStyle(color)
             .id(value)
@@ -393,14 +394,14 @@ struct MoscowTimeWidget: View {
                 CardChevron()
             }
             HStack(alignment: .firstTextBaseline) {
-                Text("\(moscowTime)")
+                Text(verbatim: "\(moscowTime)")
                     .font(.system(.title2, design: .rounded).weight(.bold))
                     .monospacedDigit()
                     .contentTransition(.numericText())
                     .animation(.snappy, value: moscowTime)
                     .onChange(of: moscowTime) { _, _ in Haptics.trigger() }
                 Spacer()
-                Text("sats / $").font(.caption).foregroundStyle(.secondary)
+                Text(verbatim: "sats / $").font(.caption).foregroundStyle(.secondary)
             }
         }
         .card()
@@ -481,7 +482,7 @@ struct LightningCard: View {
 }
 
 struct LNStat: View {
-    let title: String
+    let title: LocalizedStringKey
     let value: String
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
@@ -514,7 +515,7 @@ struct FeeDistributionWidget: View {
                     let fee = fees[index]
                     let barHeight = CGFloat(fee / maxFee) * 80.0
                     VStack(spacing: 6) {
-                        Text("<\(Int(fee))")
+                        Text(verbatim: "<\(Int(fee))")
                             .font(.system(.caption, design: .monospaced)).fontWeight(.bold)
                             .contentTransition(.numericText())
                         RoundedRectangle(cornerRadius: 4)
@@ -528,7 +529,7 @@ struct FeeDistributionWidget: View {
             }
             .padding(.top, Theme.Spacing.sm)
 
-            Text("sat/vB").font(.caption).foregroundStyle(.secondary)
+            Text(verbatim: "sat/vB").font(.caption).foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .trailing)
         }
         .card()

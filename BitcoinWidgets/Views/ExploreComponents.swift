@@ -11,7 +11,7 @@ import SwiftUI
 /// `DetailRow` (which carries its own divider + haptic); here the caller places
 /// dividers between rows so the card reads as one grouped surface.
 struct KeyValueRow: View {
-    let title: String
+    let title: LocalizedStringKey
     let value: String
     var valueColor: Color = .primary
     var monospaced: Bool = false
@@ -45,7 +45,7 @@ private struct MonospacedIf: ViewModifier {
 /// something special (a coinbase tx, the genesis / halving / milestone block).
 /// Calm, not flashy: a slow soft pulse, not a strobe.
 struct GlowBadge: View {
-    let title: String
+    let title: LocalizedStringKey
     let systemImage: String
     @State private var glow = false
 
@@ -82,13 +82,13 @@ struct SpecialBlock: Equatable {
     /// for an ordinary block. Shared by the block detail hero and the feed row.
     static func `for`(height: Int) -> SpecialBlock? {
         if height == 0 {
-            return SpecialBlock(title: "Genesis Block", icon: "crown.fill", gold: true)
+            return SpecialBlock(title: String(localized: "Genesis Block"), icon: "crown.fill", gold: true)
         }
         if height % 210_000 == 0 {
-            return SpecialBlock(title: "Halving Block · Epoch \(height / 210_000)", icon: "scissors", gold: false)
+            return SpecialBlock(title: String(localized: "Halving Block · Epoch \(height / 210_000)"), icon: "scissors", gold: false)
         }
         if height % 100_000 == 0 {
-            return SpecialBlock(title: "Milestone · Block \(Formatters.formatAmount(height))", icon: "flag.checkered", gold: false)
+            return SpecialBlock(title: String(localized: "Milestone · Block \(Formatters.formatAmount(height))"), icon: "flag.checkered", gold: false)
         }
         return nil
     }

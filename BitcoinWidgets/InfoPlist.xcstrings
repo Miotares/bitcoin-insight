@@ -1,0 +1,85 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "comment" : "Bundle display name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Bitcoin Insight"
+          }
+        }
+      },
+      "shouldTranslate" : false
+    },
+    "NSFaceIDUsageDescription" : {
+      "comment" : "Privacy - Face ID Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Face ID is used to unlock the Wallet tab so only you can see your balances and transactions."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Face ID wird verwendet, um den Wallet-Tab zu entsperren, damit nur du deine Guthaben und Transaktionen sehen kannst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Face ID se usa para desbloquear la pestaña Billetera, así solo tú puedes ver tus saldos y transacciones."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Face ID sert à déverrouiller l'onglet Portefeuille afin que vous seul puissiez voir vos soldes et transactions."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Face ID é usado para desbloquear a aba Carteira, para que só você veja seus saldos e transações."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Face ID viene usato per sbloccare la scheda Wallet, così solo tu puoi vedere saldi e transazioni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Face IDは、ウォレットタブのロックを解除して、残高と取引をあなただけが見られるようにするために使用されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Face ID는 지갑 탭의 잠금을 해제하여 본인만 잔액과 거래 내역을 볼 수 있도록 하는 데 사용됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "面容 ID 用于解锁“钱包”标签页，确保只有你能看到余额和交易。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Face ID 用於解鎖「錢包」標籤頁，確保只有你能看到餘額和交易。"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

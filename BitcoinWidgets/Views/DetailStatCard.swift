@@ -8,14 +8,28 @@
 import SwiftUI
 
 struct DetailStatCard: View {
-    let title: String
+    let title: Text
     let value: String
     /// Tick haptic when the value changes (off for static values like a block's stats).
     var haptics = true
 
+    /// Localized title (a string-catalog key).
+    init(title: LocalizedStringKey, value: String, haptics: Bool = true) {
+        self.title = Text(title)
+        self.value = value
+        self.haptics = haptics
+    }
+
+    /// Title shown as-is, e.g. a currency code.
+    init(verbatimTitle: String, value: String, haptics: Bool = true) {
+        self.title = Text(verbatim: verbatimTitle)
+        self.value = value
+        self.haptics = haptics
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
-            Text(title)
+            title
                 .font(.cardLabel)
                 .foregroundStyle(.secondary)
 

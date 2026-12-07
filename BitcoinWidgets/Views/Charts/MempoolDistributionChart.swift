@@ -114,7 +114,7 @@ struct MempoolDistributionChart: View {
                 
                 if let d = value.as(Double.self) {
                      AxisValueLabel {
-                         Text("\(Formatters.formatDecimal(d, fractionDigits: 1)) M")
+                         Text(verbatim: "\(Formatters.formatDecimal(d, fractionDigits: 1)) M")
                              .font(.caption2)
                      }
                 }

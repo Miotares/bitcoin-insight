@@ -367,7 +367,7 @@ struct ScrubbableLineChart: View {
                     AxisValueLabel {
                         // Empty text in the matching font reserves identical height
                         // without painting anything.
-                        Text(" ")
+                        Text(verbatim: " ")
                             .font(.caption2)
                             .foregroundStyle(.clear)
                     }

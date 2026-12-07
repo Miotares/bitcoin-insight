@@ -17,9 +17,9 @@ extension NetworkSnapshot {
     /// Congestion label for the next-block fee.
     var feeCongestion: String {
         switch feeHigh {
-        case ..<6:  return "Low"
-        case ..<25: return "Medium"
-        default:    return "High"
+        case ..<6:  return String(localized: "Low")
+        case ..<25: return String(localized: "Medium")
+        default:    return String(localized: "High")
         }
     }
 }
@@ -41,10 +41,11 @@ struct BrandLogo: View {
 
 /// Small, tracked, uppercase caption used as the header on home widgets.
 struct HomeLabel: View {
-    let text: String
-    init(_ text: String) { self.text = text }
+    let text: LocalizedStringKey
+    init(_ text: LocalizedStringKey) { self.text = text }
     var body: some View {
-        Text(text.uppercased())
+        Text(text)
+            .textCase(.uppercase)
             .font(.caption).fontWeight(.semibold)
             .tracking(0.8)
             .foregroundStyle(.secondary)
@@ -54,12 +55,13 @@ struct HomeLabel: View {
 
 /// Stacked label → value (→ optional sub) block. The home widgets' only unit.
 struct StatBlock: View {
-    let label: String
+    let label: LocalizedStringKey
     let value: String
     var sub: String? = nil
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(label.uppercased())
+            Text(label)
+                .textCase(.uppercase)
                 .font(.caption2).tracking(0.5).foregroundStyle(.secondary).lineLimit(1)
             Text(value)
                 .font(.system(.callout, design: .rounded).weight(.semibold))
@@ -225,7 +227,7 @@ struct PriceWidgetView: View {
             case .accessoryRectangular:
                 VStack(alignment: .leading, spacing: 2) {
                     Text(WidgetFormat.pair(price, currency: entry.currency)).fontWeight(.semibold)
-                    Text("\(snap.feeHigh) sat/vB · \(snap.feeCongestion)")
+                    Text(verbatim: "\(snap.feeHigh) sat/vB · \(snap.feeCongestion)")
                     Text("Block \(WidgetFormat.number(snap.blockHeight))")
                 }
                 .font(.caption).lineLimit(1)
@@ -267,13 +269,15 @@ struct NetworkWidgetView: View {
     var body: some View {
         WidgetGate(family: family, entry: entry) { snap in
             let pct = Int(snap.halvingProgress * 100)
+            // Percent as a plain string so the catalog key stays "Halving %@".
+            let pctText = "\(pct)%"
             switch family {
 
             case .accessoryRectangular:
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Block \(WidgetFormat.number(snap.blockHeight))").fontWeight(.semibold)
-                    Text("\(snap.feeHigh) sat/vB · \(snap.feeCongestion)")
-                    Text("Halving \(pct)%")
+                    Text(verbatim: "\(snap.feeHigh) sat/vB · \(snap.feeCongestion)")
+                    Text("Halving \(pctText)")
                 }
                 .font(.caption).lineLimit(1)
 
@@ -312,21 +316,23 @@ struct HalvingWidgetView: View {
         WidgetGate(family: family, entry: entry, deepLink: WidgetLink.detail("halving")) { snap in
             let pct = Int(snap.halvingProgress * 100)
             let left = WidgetFormat.number(snap.blocksUntilHalving)
+            // Percent as a plain string so catalog keys carry no escaped "%%".
+            let pctText = "\(pct)%"
             switch family {
 
             case .accessoryInline:
-                Text("Halving \(pct)% · \(left) blocks")
+                Text("Halving \(pctText) · \(left) blocks")
             case .accessoryCircular:
                 Gauge(value: snap.halvingProgress) {
                     Image(systemName: "hourglass")
                 } currentValueLabel: {
-                    Text("\(pct)%").font(.system(.caption, design: .rounded))
+                    Text(verbatim: "\(pct)%").font(.system(.caption, design: .rounded))
                 }
                 .gaugeStyle(.accessoryCircular)
             case .accessoryRectangular:
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Halving countdown").fontWeight(.semibold)
-                    Text("\(pct)% · \(left) blocks left")
+                    Text("\(pctText) · \(left) blocks left")
                     Gauge(value: snap.halvingProgress) { EmptyView() }.gaugeStyle(.accessoryLinear)
                 }
                 .font(.caption)

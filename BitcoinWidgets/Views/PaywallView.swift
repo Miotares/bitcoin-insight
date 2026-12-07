@@ -13,7 +13,7 @@ struct PaywallView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var working = false
 
-    private var priceTitle: String {
+    private var priceTitle: LocalizedStringKey {
         if let price = store.product?.displayPrice { return "Unlock for \(price)" }
         return "Unlock"
     }
@@ -129,7 +129,7 @@ struct PaywallView: View {
         }
     }
 
-    private func benefit(_ title: String, _ subtitle: String) -> some View {
+    private func benefit(_ title: LocalizedStringKey, _ subtitle: LocalizedStringKey) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title).font(.system(.subheadline, design: .rounded).weight(.semibold))
             Text(subtitle).font(.caption).foregroundStyle(.secondary)

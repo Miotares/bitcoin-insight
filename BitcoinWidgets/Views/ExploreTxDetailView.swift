@@ -47,9 +47,9 @@ struct ExploreTxDetailView: View {
             tx = try await ExploreService.fetchTx(txid: txid)
             error = nil
         } catch let e where ExploreService.isNotFound(e) {
-            self.error = "No transaction found with this ID."
+            self.error = String(localized: "No transaction found with this ID.")
         } catch {
-            self.error = "Couldn't load — check your connection and try again."
+            self.error = String(localized: "Couldn't load. Check your connection and try again.")
         }
     }
 
@@ -64,8 +64,8 @@ struct ExploreTxDetailView: View {
         VStack(spacing: Theme.Spacing.xxl) {
             statusHeader(tx)
             statsCard(tx)
-            ioSection(title: "INPUTS", count: tx.vin.count, rows: inputRows(tx))
-            ioSection(title: "OUTPUTS", count: tx.vout.count, rows: outputRows(tx))
+            ioSection(title: "INPUTS · \(tx.vin.count)", count: tx.vin.count, rows: inputRows(tx))
+            ioSection(title: "OUTPUTS · \(tx.vout.count)", count: tx.vout.count, rows: outputRows(tx))
 
             VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                 Text("TRANSACTION ID")
@@ -154,9 +154,9 @@ struct ExploreTxDetailView: View {
     }
 
     @ViewBuilder
-    private func ioSection(title: String, count: Int, rows: [IORowData]) -> some View {
+    private func ioSection(title: LocalizedStringKey, count: Int, rows: [IORowData]) -> some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
-            Text("\(title) · \(count)")
+            Text(title)
                 .font(.caption).fontWeight(.bold)
                 .foregroundStyle(.secondary).tracking(1.5)
                 .padding(.horizontal, Theme.Spacing.xl)
