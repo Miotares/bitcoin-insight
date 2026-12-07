@@ -2,19 +2,19 @@
 //  MoscowTimeChart.swift
 //  BitcoinWidgets
 //
-//  Historical Moscow Time (sats per 1 unit of fiat = 1e8 / price) from the same
-//  HistoricalPriceStore series PriceChart uses, so all 19 currencies work.
+//  Historical Moscow Time (sats per 1 US dollar = 1e8 / USD price) from the same
+//  HistoricalPriceStore series PriceChart uses. Always USD: that is the definition
+//  of Moscow Time, independent of the user's selected currency.
 //
 
 import SwiftUI
 
 struct MoscowTimeChart: View {
-    /// Preferred currency code. A change re-fetches.
-    let currency: String
+    /// Moscow Time is defined in US dollars.
+    private let currency = FiatCurrency.usd.code
     @Binding var isScrubbing: Bool
 
-    init(currency: String, isScrubbing: Binding<Bool> = .constant(false)) {
-        self.currency = currency
+    init(isScrubbing: Binding<Bool> = .constant(false)) {
         self._isScrubbing = isScrubbing
     }
 
@@ -65,7 +65,7 @@ struct MoscowTimeChart: View {
             isScrubbing: $isScrubbing
         )
         .onChange(of: range) { _, _ in rebuildPoints() }
-        .task(id: currency) { await load() }
+        .task { await load() }
     }
 
     private func rebuildPoints() {
