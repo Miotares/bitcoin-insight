@@ -137,7 +137,7 @@ struct FeesChart: View {
             legend
 
             Picker("Range", selection: $range) {
-                ForEach(Range.allCases) { Text($0.rawValue).tag($0) }
+                ForEach(Range.allCases) { Text(LocalizedStringKey($0.rawValue)).tag($0) }
             }
             .pickerStyle(.segmented)
         }
@@ -175,7 +175,7 @@ struct FeesChart: View {
                     HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.xs) {
                         Text("Peak")
                             .foregroundStyle(.secondary)
-                        Text("\(Int(summary.peak.rounded())) sat/vB")
+                        Text(verbatim: "\(Int(summary.peak.rounded())) sat/vB")
                             .foregroundStyle(Theme.Accent.feeHigh)
                             .contentTransition(.numericText())
                     }
@@ -193,7 +193,7 @@ struct FeesChart: View {
                         .foregroundStyle(Theme.Accent.feeMid)
                     Text(Self.format(r.values[2]))
                         .foregroundStyle(Theme.Accent.feeLow)
-                    Text("sat/vB")
+                    Text(verbatim: "sat/vB")
                         .foregroundStyle(.secondary)
                     Text(r.date, format: readoutFormat)
                         .foregroundStyle(.secondary)
@@ -221,10 +221,10 @@ struct FeesChart: View {
                         .fill(s.color)
                         .frame(width: 10, height: 10)
                         .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 1 }
-                    Text(s.label)
+                    Text(LocalizedStringKey(s.label))
                         .foregroundStyle(.secondary)
                     if let averages {
-                        Text("Ø \(Self.format(averages[index]))")
+                        Text(verbatim: "Ø \(Self.format(averages[index]))")
                             .fontWeight(.semibold)
                             .foregroundStyle(.primary)
                             .contentTransition(.numericText())

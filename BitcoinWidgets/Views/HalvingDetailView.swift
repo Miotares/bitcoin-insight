@@ -35,7 +35,7 @@ struct HalvingDetailView: View {
             }
 
             DetailList([
-                ("Current Block Height", height > 0 ? Formatters.formatAmount(height) : "Loading..."),
+                ("Current Block Height", height > 0 ? Formatters.formatAmount(height) : String(localized: "Loading…")),
                 ("Next Halving Height", Formatters.formatAmount(BitcoinConsensus.nextHalvingHeight(after: height))),
                 ("Current Reward", Formatters.formatBTC(currentReward)),
                 ("Daily Issuance", Formatters.formatBTC(dailyIssuance)),

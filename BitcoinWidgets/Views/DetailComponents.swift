@@ -13,7 +13,7 @@ import SwiftUI
 /// disabled while `isScrubbing` so a chart drag can't be torn between scroll
 /// and selection.
 struct DetailScreen<Content: View>: View {
-    let title: String
+    let title: LocalizedStringKey
     var isScrubbing: Bool = false
     @ViewBuilder var content: () -> Content
 
@@ -37,7 +37,7 @@ struct DetailScreen<Content: View>: View {
 
 /// The big number at the top of a detail screen.
 struct DetailHero: View {
-    let caption: String
+    let caption: LocalizedStringKey
     let value: String
     var unit: String? = nil
     var subtitle: String? = nil
@@ -47,7 +47,8 @@ struct DetailHero: View {
 
     var body: some View {
         VStack(spacing: 8) {
-            Text(caption.uppercased())
+            Text(caption)
+                .textCase(.uppercase)
                 .font(.caption)
                 .fontWeight(.bold)
                 .foregroundStyle(.secondary)
@@ -93,23 +94,23 @@ struct DetailStatGrid<Content: View>: View {
 
 /// A card of "label ... value" rows separated by dividers.
 struct DetailList: View {
-    struct Row: Identifiable {
-        let label: String
+    struct Row {
+        let label: LocalizedStringKey
         let value: String
-        var id: String { label }
     }
 
     let rows: [Row]
     var monospacedDigits = false
 
-    init(_ rows: [(String, String)], monospacedDigits: Bool = false) {
+    init(_ rows: [(LocalizedStringKey, String)], monospacedDigits: Bool = false) {
         self.rows = rows.map { Row(label: $0.0, value: $0.1) }
         self.monospacedDigits = monospacedDigits
     }
 
     var body: some View {
         VStack(spacing: 0) {
-            ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
+            // Rows are a fixed, ordered list per screen, so the index is a stable id.
+            ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
                 if index > 0 { Divider() }
                 HStack {
                     Text(row.label)

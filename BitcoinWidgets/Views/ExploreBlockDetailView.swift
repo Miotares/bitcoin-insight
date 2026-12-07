@@ -56,9 +56,9 @@ struct ExploreBlockDetailView: View {
             block = try await ExploreService.fetchBlock(hash: hash)
             error = nil
         } catch let e where ExploreService.isNotFound(e) {
-            self.error = "No block found with this hash."
+            self.error = String(localized: "No block found with this hash.")
         } catch {
-            self.error = "Couldn't load — check your connection and try again."
+            self.error = String(localized: "Couldn't load. Check your connection and try again.")
         }
     }
 
@@ -106,7 +106,7 @@ struct ExploreBlockDetailView: View {
                 Text("BLOCK HEIGHT")
                     .font(.caption).fontWeight(.bold)
                     .foregroundStyle(.secondary).tracking(2)
-                Text("\(block.height)")
+                Text(verbatim: "\(block.height)")
                     .font(.system(size: 48, weight: .bold, design: .rounded))
                     .foregroundStyle(special?.gold == true ? AnyShapeStyle(Self.goldGradient) : AnyShapeStyle(Color.primary))
                     .background {
@@ -235,7 +235,7 @@ struct ExploreBlockDetailView: View {
                         } label: {
                             HStack(spacing: Theme.Spacing.sm) {
                                 Image(systemName: "arrow.clockwise")
-                                Text("Couldn't load — Retry")
+                                Text("Couldn't load. Retry")
                                 Spacer()
                             }
                             .font(.callout)

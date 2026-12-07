@@ -22,7 +22,7 @@ struct SettingsView: View {
     // MARK: - Wallet lock
 
     /// Toggle label reflects the device's biometry (falls back to passcode wording).
-    private var walletLockTitle: String {
+    private var walletLockTitle: LocalizedStringKey {
         switch BiometricAuthService.biometryKind() {
         case .faceID:  return "Require Face ID"
         case .touchID: return "Require Touch ID"
@@ -52,7 +52,7 @@ struct SettingsView: View {
                     isTogglingLock = true
                     Task { @MainActor in
                         defer { isTogglingLock = false }
-                        let ok = await BiometricAuthService.authenticate(reason: "Turn off the wallet lock")
+                        let ok = await BiometricAuthService.authenticate(reason: String(localized: "Turn off the wallet lock"))
                         if ok { settings.requireWalletAuth = false }
                     }
                 }
@@ -271,10 +271,10 @@ struct SettingsView: View {
 // MARK: - Section Container
 
 struct SettingsSection<Content: View>: View {
-    let title: String
+    let title: LocalizedStringKey
     let content: Content
 
-    init(title: String, @ViewBuilder content: () -> Content) {
+    init(title: LocalizedStringKey, @ViewBuilder content: () -> Content) {
         self.title = title
         self.content = content()
     }

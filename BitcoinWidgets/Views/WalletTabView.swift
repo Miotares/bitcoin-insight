@@ -236,7 +236,7 @@ struct WalletTabView: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                         if anyFirstScan {
-                            Text("First scan can take a while — keep the app open.")
+                            Text("First scan can take a while. Keep the app open.")
                                 .font(.caption2)
                                 .foregroundStyle(.tertiary)
                         }

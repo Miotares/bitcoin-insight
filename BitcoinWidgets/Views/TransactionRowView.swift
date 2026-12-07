@@ -43,7 +43,7 @@ struct TransactionRowView: View {
                             .lineLimit(1)
                             .foregroundStyle(.secondary)
                             .opacity(showCopied ? 1 : 0)
-                        Text(tx.confirmed ? relativeDate : "Unconfirmed")
+                        Text(tx.confirmed ? relativeDate : String(localized: "Unconfirmed"))
                             .foregroundStyle(.secondary)
                             .opacity(showCopied ? 0 : 1)
                     }
@@ -56,7 +56,7 @@ struct TransactionRowView: View {
 
             // Amount
             VStack(alignment: .trailing, spacing: 3) {
-                Text("\(isReceived ? "+" : "-")\(Formatters.formatBTC(btcValue))")
+                Text(verbatim: "\(isReceived ? "+" : "-")\(Formatters.formatBTC(btcValue))")
                     .font(.subheadline)
                     .fontWeight(.semibold)
                     .foregroundStyle(isReceived ? .green : .red)
@@ -72,7 +72,7 @@ struct TransactionRowView: View {
     }
 
     private var relativeDate: String {
-        guard let blockTime = tx.blockTime else { return "Pending" }
+        guard let blockTime = tx.blockTime else { return String(localized: "Pending") }
         let date = Date(timeIntervalSince1970: TimeInterval(blockTime))
         let formatter = RelativeDateTimeFormatter()
         formatter.unitsStyle = .abbreviated

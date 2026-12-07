@@ -20,8 +20,8 @@ nonisolated enum HTTPError: Error, LocalizedError, Equatable {
 
     var errorDescription: String? {
         switch self {
-        case .invalidResponse: return "The server sent an invalid response."
-        case .status(let code, let body): return "Server error \(code): \(body.prefix(200))"
+        case .invalidResponse: return String(localized: "The server sent an invalid response.")
+        case .status(let code, let body): return String(localized: "Server error \(code): \(String(body.prefix(200)))")
         }
     }
 }

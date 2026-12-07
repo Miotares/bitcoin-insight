@@ -62,7 +62,7 @@ final class ExploreViewModel: ObservableObject {
         } catch {
             // Only surface the error if we still have nothing to show; a websocket
             // block that already landed makes the failed seed invisible.
-            if blocks.isEmpty { feedError = "Couldn't load the latest blocks." }
+            if blocks.isEmpty { feedError = String(localized: "Couldn't load the latest blocks.") }
         }
     }
 
@@ -189,13 +189,13 @@ final class ExploreViewModel: ObservableObject {
         // Block height — all digits.
         if query.allSatisfy(\.isNumber) {
             guard query.count <= 9, let height = Int(query) else {
-                searchError = "That block height is out of range."
+                searchError = String(localized: "That block height is out of range.")
                 return nil
             }
             do {
                 return .block(hash: try await ExploreService.fetchBlockHash(height: height))
             } catch {
-                searchError = "No block at height \(query)."
+                searchError = String(localized: "No block at height \(query).")
                 return nil
             }
         }
@@ -221,7 +221,7 @@ final class ExploreViewModel: ObservableObject {
             return .address(isBech32 ? lower : query)
         }
 
-        searchError = "Enter a block height, transaction ID, or address."
+        searchError = String(localized: "Enter a block height, transaction ID, or address.")
         return nil
     }
 

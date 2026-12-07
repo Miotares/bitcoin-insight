@@ -160,11 +160,11 @@ struct HalvingChart: View {
                     
                     AxisValueLabel(centered: false) {
                         if intValue >= 7_000_000 {
-                            Text("∞")
+                            Text(verbatim: "∞")
                                 .font(.system(size: 14, weight: .bold))
                                 .foregroundStyle(.secondary)
                         } else {
-                            Text(intValue == 0 ? "0" : "\(intValue / 1_000_000)M")
+                            Text(verbatim: intValue == 0 ? "0" : "\(intValue / 1_000_000)M")
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)
                         }
@@ -180,7 +180,7 @@ struct HalvingChart: View {
                 
                 if let doubleValue = value.as(Double.self) {
                      AxisValueLabel {
-                        Text("\(Int(doubleValue / 1_000_000))M")
+                        Text(verbatim: "\(Int(doubleValue / 1_000_000))M")
                             .font(.caption2)
                             .foregroundStyle(.secondary.opacity(0.7))
                      }

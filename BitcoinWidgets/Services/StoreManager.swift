@@ -70,14 +70,14 @@ final class StoreManager: ObservableObject {
                 // surface it so the paywall is never a silent dead-end (the
                 // user can pull-to-retry instead of staring at a disabled button).
                 log.error("No product returned for \(Self.productID, privacy: .public) — check App Store Connect (state/attachment/ID, Paid Apps agreement).")
-                purchaseError = "The store is unavailable right now. Pull down to retry."
+                purchaseError = String(localized: "The store is unavailable right now. Pull down to retry.")
             } else {
                 purchaseError = nil
                 log.info("Loaded product \(Self.productID, privacy: .public) price=\(self.product?.displayPrice ?? "?", privacy: .public)")
             }
         } catch {
             log.error("Product load failed: \(error.localizedDescription, privacy: .public)")
-            purchaseError = "The store is unavailable right now. Pull down to retry."
+            purchaseError = String(localized: "The store is unavailable right now. Pull down to retry.")
         }
     }
 
@@ -115,7 +115,7 @@ final class StoreManager: ObservableObject {
         guard let product else {
             // product == nil is the App Store Connect / load-failure path.
             log.error("purchase() aborted: product is nil (not loaded from the store).")
-            purchaseError = "The store is unavailable right now. Please try again later."
+            purchaseError = String(localized: "The store is unavailable right now. Please try again later.")
             return false
         }
         purchaseError = nil
@@ -142,7 +142,7 @@ final class StoreManager: ObservableObject {
                 // Transaction.updates or the next foreground refresh. This is a
                 // normal state, not an error — show it muted, not in red.
                 log.info("purchase() pending (awaiting approval)")
-                infoMessage = "Your purchase is pending approval. It will unlock once approved."
+                infoMessage = String(localized: "Your purchase is pending approval. It will unlock once approved.")
                 return false
 
             @unknown default:
@@ -173,8 +173,8 @@ final class StoreManager: ObservableObject {
         // Always give explicit feedback — App Review taps Restore on a fresh
         // Apple ID that owns nothing, and a silent button reads as broken.
         infoMessage = isPremium
-            ? "Purchases restored."
-            : "No previous purchase found on this Apple ID."
+            ? String(localized: "Purchases restored.")
+            : String(localized: "No previous purchase found on this Apple ID.")
         log.info("restore() done: isPremium=\(self.isPremium)")
     }
 

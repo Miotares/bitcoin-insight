@@ -15,7 +15,7 @@ enum WalletError: LocalizedError {
     case duplicate
     var errorDescription: String? {
         switch self {
-        case .duplicate: return "This wallet has already been added."
+        case .duplicate: return String(localized: "This wallet has already been added.")
         }
     }
 }

@@ -15,7 +15,7 @@ struct HashrateDetailView: View {
     @State private var averages: [String: Double] = [:]
     @State private var isScrubbingChart = false
 
-    private static let periods: [(key: String, label: String)] = [
+    private static let periods: [(key: String, label: LocalizedStringKey)] = [
         ("6m", "6 Months Avg"), ("1y", "1 Year Avg"), ("2y", "2 Years Avg"), ("3y", "3 Years Avg"),
     ]
 

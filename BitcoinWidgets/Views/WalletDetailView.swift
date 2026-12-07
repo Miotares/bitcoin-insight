@@ -54,7 +54,7 @@ struct WalletDetailView: View {
                                     .font(.subheadline)
                                     .fontWeight(.medium)
                                 Text(isFirstScan
-                                     ? "First scan — this can take a while. Keep the app open."
+                                     ? "First scan can take a while. Keep the app open."
                                      : "Updating balance and transactions.")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
@@ -110,7 +110,7 @@ struct WalletDetailView: View {
                                 Text("Addresses")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
-                                Text("\(currentWallet.addresses.count)")
+                                Text(verbatim: "\(currentWallet.addresses.count)")
                                     .font(.headline)
                             }
                             Spacer()
@@ -118,7 +118,7 @@ struct WalletDetailView: View {
                                 Text("Transactions")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
-                                Text("\(currentWallet.transactions.count)")
+                                Text(verbatim: "\(currentWallet.transactions.count)")
                                     .font(.headline)
                             }
                             Spacer()
@@ -148,7 +148,7 @@ struct WalletDetailView: View {
                             Button {
                                 withAnimation(.spring(response: 0.3)) { selectedTab = idx }
                             } label: {
-                                Text(tab)
+                                Text(LocalizedStringKey(tab))
                                     .font(.subheadline)
                                     .fontWeight(selectedTab == idx ? .semibold : .regular)
                                     .foregroundStyle(selectedTab == idx ? .primary : .secondary)
@@ -357,7 +357,7 @@ struct WalletDetailView: View {
                                         .clipShape(Capsule())
                                 }
                                 if let idx = addr.derivationIndex {
-                                    Text("m/\(addr.chain ?? 0)/\(idx)")
+                                    Text(verbatim: "m/\(addr.chain ?? 0)/\(idx)")
                                         .font(.caption2)
                                         .foregroundStyle(.tertiary)
                                 }

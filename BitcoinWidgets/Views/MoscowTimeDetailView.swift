@@ -29,7 +29,7 @@ struct MoscowTimeDetailView: View {
 
             DetailStatGrid {
                 ForEach(gridCurrencies) { currency in
-                    DetailStatCard(title: "sats / \(currency.code)", value: moscow(currency.code))
+                    DetailStatCard(verbatimTitle: "sats / \(currency.code)", value: moscow(currency.code))
                 }
             }
 

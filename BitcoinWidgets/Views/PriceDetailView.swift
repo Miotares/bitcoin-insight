@@ -32,7 +32,7 @@ struct PriceDetailView: View {
                 ForEach(gridCurrencies) { currency in
                     let price = network.displayPrice(for: currency.code)
                     DetailStatCard(
-                        title: currency.code,
+                        verbatimTitle: currency.code,
                         value: price > 0 ? Formatters.formatCurrency(value: price, currencyCode: currency.code) : "-"
                     )
                 }

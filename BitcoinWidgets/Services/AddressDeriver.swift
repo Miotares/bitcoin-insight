@@ -26,12 +26,12 @@ struct AddressDeriver {
 
         var errorDescription: String? {
             switch self {
-            case .invalidBase58: return "Invalid Base58 encoding"
-            case .invalidChecksum: return "Invalid xpub checksum"
-            case .invalidKeyLength: return "Invalid key length"
-            case .invalidFormat: return "Invalid xpub format"
-            case .derivationFailed(let msg): return "Derivation failed: \(msg)"
-            case .unsupportedType: return "Unsupported wallet type"
+            case .invalidBase58: return String(localized: "Invalid Base58 encoding")
+            case .invalidChecksum: return String(localized: "Invalid xpub checksum")
+            case .invalidKeyLength: return String(localized: "Invalid key length")
+            case .invalidFormat: return String(localized: "Invalid xpub format")
+            case .derivationFailed(let msg): return String(localized: "Derivation failed: \(msg)")
+            case .unsupportedType: return String(localized: "Unsupported wallet type")
             }
         }
     }

@@ -558,19 +558,19 @@ final class WalletSyncEngine: ObservableObject {
         if let urlError = error as? URLError {
             switch urlError.code {
             case .timedOut:
-                return "Connection timed out. Pull to refresh to try again."
+                return String(localized: "Connection timed out. Pull to refresh to try again.")
             case .notConnectedToInternet, .networkConnectionLost:
-                return "No internet connection."
+                return String(localized: "No internet connection.")
             default:
-                return "Network error. Pull to refresh to try again."
+                return String(localized: "Network error. Pull to refresh to try again.")
             }
         }
         if let apiError = error as? WalletAPIError {
             switch apiError {
             case .httpError(429, _):
-                return "Rate limited by server. Wait a moment and try again."
+                return String(localized: "Rate limited by server. Wait a moment and try again.")
             case .httpError(let code, _):
-                return "Server error \(code). Try again later."
+                return String(localized: "Server error \(code). Try again later.")
             default:
                 return apiError.localizedDescription
             }

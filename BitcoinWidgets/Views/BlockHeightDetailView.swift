@@ -67,8 +67,8 @@ struct BlockHeightDetailView: View {
         }
     }
 
-    private func rows(for block: BlockData) -> [(String, String)] {
-        var rows: [(String, String)] = []
+    private func rows(for block: BlockData) -> [(LocalizedStringKey, String)] {
+        var rows: [(LocalizedStringKey, String)] = []
         if let pool = block.pool { rows.append(("Mined by", pool)) }
         rows.append(("Block Reward", Formatters.formatBTC(block.rewardBTC)))
         rows.append(("Total Volume", Formatters.formatLightningBTC(block.totalOutBTC)))

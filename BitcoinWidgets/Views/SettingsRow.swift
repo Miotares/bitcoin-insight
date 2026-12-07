@@ -10,10 +10,10 @@ import SwiftUI
 struct SettingsRow<Content: View>: View {
     let icon: String?
     let iconColor: Color?
-    let title: String
+    let title: LocalizedStringKey
     let content: Content
     
-    init(icon: String? = nil, iconColor: Color? = nil, title: String, @ViewBuilder content: () -> Content) {
+    init(icon: String? = nil, iconColor: Color? = nil, title: LocalizedStringKey, @ViewBuilder content: () -> Content) {
         self.icon = icon
         self.iconColor = iconColor
         self.title = title
@@ -46,7 +46,7 @@ struct SettingsRow<Content: View>: View {
 
 // Convenience init for simple text values or navigation indicators
 extension SettingsRow where Content == AnyView {
-    init(icon: String? = nil, iconColor: Color? = nil, title: String, value: String? = nil, showChevron: Bool = false) {
+    init(icon: String? = nil, iconColor: Color? = nil, title: LocalizedStringKey, value: String? = nil, showChevron: Bool = false) {
         self.init(icon: icon, iconColor: iconColor, title: title) {
             AnyView(
                 HStack(spacing: 8) {

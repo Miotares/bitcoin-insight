@@ -189,7 +189,7 @@ struct ExploreView: View {
 
             if vm.blocks.isEmpty && !vm.isSeeding {
                 if vm.feedError != nil {
-                    ErrorState(message: vm.feedError ?? "Couldn't load the latest blocks.") {
+                    ErrorState(message: vm.feedError ?? String(localized: "Couldn't load the latest blocks.")) {
                         Task { await vm.seed() }
                     }
                 } else {
@@ -240,7 +240,7 @@ struct RecentBlockRow: View {
             .frame(width: 44, height: 44)
 
             VStack(alignment: .leading, spacing: 3) {
-                Text("\(block.height)")
+                Text(verbatim: "\(block.height)")
                     .font(.system(.headline, design: .rounded))
                     .fontWeight(.bold)
                     .contentTransition(.numericText())
@@ -267,7 +267,7 @@ struct RecentBlockRow: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 if let median = block.medianFee {
-                    Text("~\(Int(median.rounded())) sat/vB")
+                    Text(verbatim: "~\(Int(median.rounded())) sat/vB")
                         .font(.caption2)
                         .foregroundStyle(.tertiary)
                 }

@@ -49,7 +49,7 @@ extension RemoteChartRange where Self: RawRepresentable, RawValue == String {
 // MARK: - Chrome
 
 struct HistoryChartCard<Range: ChartRangeOption, Controls: View>: View {
-    let title: String
+    let title: LocalizedStringKey
     @Binding var range: Range
     let points: [ScrubPoint]
     let isLoading: Bool
@@ -71,7 +71,8 @@ struct HistoryChartCard<Range: ChartRangeOption, Controls: View>: View {
             controls()
 
             Picker("Range", selection: $range) {
-                ForEach(Array(Range.allCases)) { Text($0.label).tag($0) }
+                // Range labels ("1Y", "All", …) are catalog keys added by hand.
+                ForEach(Array(Range.allCases)) { Text(LocalizedStringKey($0.label)).tag($0) }
             }
             .pickerStyle(.segmented)
         }
@@ -146,7 +147,7 @@ struct HistoryChartCard<Range: ChartRangeOption, Controls: View>: View {
 
 extension HistoryChartCard where Controls == EmptyView {
     init(
-        title: String,
+        title: LocalizedStringKey,
         range: Binding<Range>,
         points: [ScrubPoint],
         isLoading: Bool,
@@ -179,7 +180,7 @@ extension ScrubPoint {
 // MARK: - One request per range
 
 struct RemoteHistoryChart<Range: RemoteChartRange>: View {
-    let title: String
+    let title: LocalizedStringKey
     let valueFormat: (Double) -> String
     let load: (Range) async throws -> [(date: Date, value: Double)]
     @Binding var isScrubbing: Bool
@@ -191,7 +192,7 @@ struct RemoteHistoryChart<Range: RemoteChartRange>: View {
     @State private var selected: ScrubPoint?
 
     init(
-        title: String,
+        title: LocalizedStringKey,
         initialRange: Range,
         isScrubbing: Binding<Bool>,
         valueFormat: @escaping (Double) -> String,

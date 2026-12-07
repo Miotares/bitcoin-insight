@@ -119,12 +119,12 @@ enum ExploreFormat {
     /// Compact relative age of a block, e.g. "just now", "12 min ago", "3 h ago".
     static func age(_ timestamp: TimeInterval) -> String {
         let seconds = max(0, Date().timeIntervalSince1970 - timestamp)
-        if seconds < 60 { return "just now" }
+        if seconds < 60 { return String(localized: "just now") }
         let minutes = Int(seconds / 60)
-        if minutes < 60 { return "\(minutes) min ago" }
+        if minutes < 60 { return String(localized: "\(minutes) min ago") }
         let hours = minutes / 60
-        if hours < 24 { return "\(hours) h ago" }
-        return "\(hours / 24) d ago"
+        if hours < 24 { return String(localized: "\(hours) h ago") }
+        return String(localized: "\(hours / 24) d ago")
     }
 
     /// Fiat value of a sats amount in the user's preferred currency, or nil

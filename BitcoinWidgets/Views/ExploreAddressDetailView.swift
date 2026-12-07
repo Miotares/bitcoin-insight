@@ -53,7 +53,7 @@ struct ExploreAddressDetailView: View {
             txs = (try? await txResult) ?? []
             error = nil
         } catch {
-            self.error = "Couldn't load this address."
+            self.error = String(localized: "Couldn't load this address.")
         }
     }
 
@@ -160,7 +160,7 @@ private struct AddressTxRow: View {
         case .neutral: return "arrow.left.arrow.right"
         }
     }
-    private var label: String {
+    private var label: LocalizedStringKey {
         switch direction {
         case .received: return "Received"
         case .sent: return "Sent"
@@ -179,7 +179,7 @@ private struct AddressTxRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(label)
                     .font(.callout).fontWeight(.medium)
-                Text(tx.confirmed ? confirmedDate : "Pending")
+                Text(tx.confirmed ? confirmedDate : String(localized: "Pending"))
                     .font(.caption2)
                     .foregroundStyle(tx.confirmed ? .secondary : Color.orange)
             }
@@ -204,7 +204,7 @@ private struct AddressTxRow: View {
     }
 
     private var confirmedDate: String {
-        guard let time = tx.blockTime else { return "Confirmed" }
+        guard let time = tx.blockTime else { return String(localized: "Confirmed") }
         return Date(timeIntervalSince1970: TimeInterval(time)).formatted(date: .abbreviated, time: .omitted)
     }
 }

@@ -19,7 +19,7 @@ nonisolated enum WalletType: String, Codable {
         case .xpub: return "xpub (Legacy P2PKH)"
         case .ypub: return "ypub (Nested SegWit)"
         case .zpub: return "zpub (Native SegWit)"
-        case .singleAddress: return "Single Address"
+        case .singleAddress: return String(localized: "Single Address")
         }
     }
 
