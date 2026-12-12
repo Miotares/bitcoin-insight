@@ -4,11 +4,12 @@
 //
 //  Entry views for each widget + shared building blocks.
 //  Home layouts are deliberately typographic — no decorative SF icons.
+//  Lock screen layouts show one big value per widget (LockStat), so they stay
+//  readable at a glance.
 //
 
 import WidgetKit
 import SwiftUI
-import UIKit
 import Charts
 
 // MARK: - Derived
@@ -25,19 +26,6 @@ extension NetworkSnapshot {
 }
 
 // MARK: - Shared building blocks
-
-/// The real Bitcoin logo PNG if present, otherwise nothing (never the SF glyph).
-/// Add a transparent `BitcoinLogo` image set to InsightWidgets/Assets.xcassets.
-struct BrandLogo: View {
-    var size: CGFloat = 18
-    var body: some View {
-        if UIImage(named: "BitcoinLogo") != nil {
-            Image("BitcoinLogo").resizable().scaledToFit().frame(width: size, height: size)
-        } else {
-            EmptyView()
-        }
-    }
-}
 
 /// Small, tracked, uppercase caption used as the header on home widgets.
 struct HomeLabel: View {
@@ -84,6 +72,70 @@ struct BigValue: View {
     }
 }
 
+/// 24h price change on home widgets: "▲ 1.2%" in green or red, then a small "24h".
+struct ChangeLabel: View {
+    let percent: Double
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 4) {
+            Text(verbatim: WidgetFormat.change(percent))
+                .font(.system(.callout, design: .rounded).weight(.semibold))
+                .foregroundStyle(percent >= 0 ? Color.widgetUp : Color.widgetDown)
+            Text("24h").font(.caption2).foregroundStyle(.secondary)
+        }
+        .lineLimit(1)
+    }
+}
+
+/// Lock screen rectangular layout: a small label, one big value and at most one
+/// small line below. Leading-aligned so every lock screen widget lines up.
+struct LockStat: View {
+    let label: Text
+    let value: String
+    var sub: Text? = nil
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            label
+                .font(.caption).fontWeight(.semibold)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+            Text(verbatim: value)
+                .font(.system(.title3, design: .rounded).weight(.bold))
+                .minimumScaleFactor(0.5).lineLimit(1)
+            if let sub {
+                sub.font(.caption).minimumScaleFactor(0.7).lineLimit(1)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Lock screen circular layout: system disc, an optional small top line and one
+/// big compact value.
+struct CircularValue: View {
+    var top: Text? = nil
+    let value: String
+    var body: some View {
+        ZStack {
+            AccessoryWidgetBackground()
+            VStack(spacing: -1) {
+                if let top {
+                    top.font(.system(size: 10, weight: .semibold)).lineLimit(1)
+                }
+                Text(verbatim: value)
+                    .font(.system(.title3, design: .rounded).weight(.bold))
+                    .minimumScaleFactor(0.5).lineLimit(1)
+            }
+            .padding(.horizontal, 6)
+        }
+    }
+}
+
+/// The 24h change as a lock screen sub line: "▲ 1.2% 24h".
+func lockChange(_ percent: Double?) -> Text? {
+    guard let percent else { return nil }
+    return Text(verbatim: WidgetFormat.change(percent) + " ") + Text("24h")
+}
+
 /// A tiny, axis-less trend line for the home widgets — the same minimal style as the
 /// Dashboard's PriceSparkline, but rendered purely from a baked-in values array (a
 /// widget can't fetch on render). Green when the window closed up, red when down,
@@ -92,12 +144,9 @@ struct WidgetSparkline: View {
     let values: [Double]
     var height: CGFloat = 26
 
-    private static let up = Color(red: 0.30, green: 0.78, blue: 0.47)
-    private static let down = Color(red: 0.90, green: 0.33, blue: 0.33)
-
     private struct Pt: Identifiable { let id: Int; let v: Double }
     private var points: [Pt] { values.enumerated().map { Pt(id: $0.offset, v: $0.element) } }
-    private var color: Color { (values.last ?? 0) >= (values.first ?? 0) ? Self.up : Self.down }
+    private var color: Color { (values.last ?? 0) >= (values.first ?? 0) ? .widgetUp : .widgetDown }
 
     var body: some View {
         if values.count >= 2, let lo = values.min(), let hi = values.max() {
@@ -145,13 +194,6 @@ struct LockSparkline: View {
     }
 }
 
-struct StaleDot: View {
-    let stale: Bool
-    var body: some View {
-        if stale { Image(systemName: "wifi.slash").font(.caption2).foregroundStyle(.secondary) }
-    }
-}
-
 struct LockedView: View {
     let family: WidgetFamily
     var body: some View {
@@ -161,9 +203,23 @@ struct LockedView: View {
 
     @ViewBuilder private var content: some View {
         switch family {
-        case .accessoryInline:      Label("Premium", systemImage: "lock.fill")
-        case .accessoryCircular:    Image(systemName: "lock.fill")
-        case .accessoryRectangular: Label("Unlock in app", systemImage: "lock.fill")
+        case .accessoryInline:
+            Label("Premium", systemImage: "lock.fill")
+        case .accessoryCircular:
+            ZStack {
+                AccessoryWidgetBackground()
+                Image(systemName: "lock.fill").font(.title3)
+            }
+        case .accessoryRectangular:
+            // Same type scale as the unlocked lock screen widgets (LockStat).
+            VStack(alignment: .leading, spacing: 0) {
+                Text("Premium")
+                    .font(.caption).fontWeight(.semibold).foregroundStyle(.secondary)
+                Label("Unlock in app", systemImage: "lock.fill")
+                    .font(.system(.headline, design: .rounded))
+                    .minimumScaleFactor(0.6).lineLimit(1)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         default:
             VStack(spacing: 6) {
                 Image(systemName: "lock.fill").font(.title2).foregroundStyle(Color.btcOrange)
@@ -210,35 +266,33 @@ struct PriceWidgetView: View {
     var body: some View {
         WidgetGate(family: family, entry: entry, deepLink: WidgetLink.detail("price")) { snap in
             let price = snap.price(for: entry.currency)
+            let priceText = WidgetFormat.price(price, currency: entry.currency)
+            let code = entry.currency.uppercased()
+            let change = entry.change(snap)
             switch family {
 
-            // Lock screen (unchanged look)
+            // Lock screen: the price is the one big value.
             case .accessoryInline:
-                Text(WidgetFormat.pair(price, currency: entry.currency))
+                Text(verbatim: [priceText, change.map(WidgetFormat.change)]
+                    .compactMap { $0 }.joined(separator: " "))
             case .accessoryCircular:
-                VStack(spacing: 0) {
-                    // Show the currency code (not "BTC"): priceCompact has no symbol,
-                    // so the code is what tells a non-USD user the figure's currency.
-                    Text(entry.currency.uppercased()).font(.system(size: 9, weight: .medium))
-                    Text(WidgetFormat.priceCompact(price))
-                        .font(.system(.caption, design: .rounded).weight(.bold))
-                        .minimumScaleFactor(0.5).lineLimit(1)
+                if let compact = WidgetFormat.priceCompactSymbol(price, currency: entry.currency) {
+                    CircularValue(value: compact)
+                } else {
+                    // No symbol of its own (CHF, JPY, ...): the code names the currency.
+                    CircularValue(top: Text(verbatim: code), value: WidgetFormat.priceCompact(price))
                 }
             case .accessoryRectangular:
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(WidgetFormat.pair(price, currency: entry.currency)).fontWeight(.semibold)
-                    Text(verbatim: "\(snap.feeHigh) sat/vB · \(snap.feeCongestion)")
-                    Text("Block \(WidgetFormat.number(snap.blockHeight))")
-                }
-                .font(.caption).lineLimit(1)
+                LockStat(label: Text(verbatim: "BTC/\(code)"), value: priceText, sub: lockChange(change))
 
             // Home (clean, minimal, no icons, no timer)
             case .systemMedium:
                 HStack(alignment: .top, spacing: 0) {
                     VStack(alignment: .leading, spacing: 0) {
-                        HStack(spacing: 6) { BrandLogo(size: 18); HomeLabel("BTC/\(entry.currency.uppercased())") }
+                        HomeLabel("BTC/\(code)")
                         Spacer(minLength: 8)
-                        BigValue(text: WidgetFormat.price(price, currency: entry.currency), size: 38)
+                        BigValue(text: priceText, size: 38)
+                        if let change { ChangeLabel(percent: change).padding(.top, 2) }
                         Spacer(minLength: 0)
                     }
                     Spacer(minLength: 12)
@@ -249,11 +303,15 @@ struct PriceWidgetView: View {
                 }
             default: // systemSmall
                 VStack(alignment: .leading, spacing: 0) {
-                    HStack(spacing: 6) { BrandLogo(size: 16); HomeLabel("BTC/\(entry.currency.uppercased())") }
+                    HomeLabel("BTC/\(code)")
                     Spacer(minLength: 6)
-                    BigValue(text: WidgetFormat.price(price, currency: entry.currency), size: 30)
+                    BigValue(text: priceText, size: 30)
                     Spacer(minLength: 6)
-                    StatBlock(label: "Fee", value: "\(snap.feeHigh) sat/vB", sub: snap.feeCongestion)
+                    if let change {
+                        ChangeLabel(percent: change)
+                    } else {
+                        StatBlock(label: "Fee", value: "\(snap.feeHigh) sat/vB", sub: snap.feeCongestion)
+                    }
                 }
             }
         }
@@ -274,12 +332,9 @@ struct NetworkWidgetView: View {
             switch family {
 
             case .accessoryRectangular:
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Block \(WidgetFormat.number(snap.blockHeight))").fontWeight(.semibold)
-                    Text(verbatim: "\(snap.feeHigh) sat/vB · \(snap.feeCongestion)")
-                    Text("Halving \(pctText)")
-                }
-                .font(.caption).lineLimit(1)
+                LockStat(label: Text("Block"),
+                         value: WidgetFormat.number(snap.blockHeight),
+                         sub: Text(verbatim: "\(snap.feeHigh) sat/vB   ") + Text("Halving \(pctText)"))
 
             case .systemMedium:
                 VStack(alignment: .leading, spacing: 0) {
@@ -294,13 +349,17 @@ struct NetworkWidgetView: View {
                     }
                     Spacer(minLength: 0)
                 }
-            default: // systemSmall
-                VStack(alignment: .leading, spacing: 12) {
+            default: // systemSmall: three stats without sub lines, so nothing has to shrink
+                VStack(alignment: .leading, spacing: 0) {
                     HomeLabel("Network")
+                    Spacer(minLength: 4)
                     StatBlock(label: "Block", value: WidgetFormat.number(snap.blockHeight))
-                    StatBlock(label: "Fee", value: "\(snap.feeHigh) sat/vB", sub: snap.feeCongestion)
+                    Spacer(minLength: 4)
+                    StatBlock(label: "Fee", value: "\(snap.feeHigh) sat/vB")
+                    Spacer(minLength: 4)
                     StatBlock(label: "Halving", value: "\(pct)%")
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
     }
@@ -316,12 +375,10 @@ struct HalvingWidgetView: View {
         WidgetGate(family: family, entry: entry, deepLink: WidgetLink.detail("halving")) { snap in
             let pct = Int(snap.halvingProgress * 100)
             let left = WidgetFormat.number(snap.blocksUntilHalving)
-            // Percent as a plain string so catalog keys carry no escaped "%%".
-            let pctText = "\(pct)%"
             switch family {
 
             case .accessoryInline:
-                Text("Halving \(pctText) · \(left) blocks")
+                Text("Halving in \(left) blocks")
             case .accessoryCircular:
                 Gauge(value: snap.halvingProgress) {
                     Image(systemName: "hourglass")
@@ -330,12 +387,7 @@ struct HalvingWidgetView: View {
                 }
                 .gaugeStyle(.accessoryCircular)
             case .accessoryRectangular:
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Halving countdown").fontWeight(.semibold)
-                    Text("\(pctText) · \(left) blocks left")
-                    Gauge(value: snap.halvingProgress) { EmptyView() }.gaugeStyle(.accessoryLinear)
-                }
-                .font(.caption)
+                LockStat(label: Text("Halving"), value: "\(pct)%", sub: Text("\(left) blocks left"))
 
             default: // systemSmall (home)
                 VStack(alignment: .leading, spacing: 0) {
@@ -366,21 +418,11 @@ struct BlockWidgetView: View {
             case .accessoryInline:
                 Text("Block \(WidgetFormat.number(snap.blockHeight))")
             case .accessoryCircular:
-                VStack(spacing: 0) {
-                    Text("BLOCK").font(.system(size: 9, weight: .medium))
-                    Text(WidgetFormat.priceCompact(Double(snap.blockHeight)))
-                        .font(.system(.caption, design: .rounded).weight(.bold))
-                        .minimumScaleFactor(0.5).lineLimit(1)
-                }
+                CircularValue(top: Text("BLOCK"), value: WidgetFormat.priceCompact(Double(snap.blockHeight)))
             case .accessoryRectangular:
-                VStack(alignment: .leading, spacing: 1) {
-                    Text("Block height").font(.caption2).foregroundStyle(.secondary)
-                    Text(WidgetFormat.number(snap.blockHeight))
-                        .font(.system(.headline, design: .rounded))
-                        .minimumScaleFactor(0.6).lineLimit(1)
-                    Text("\(WidgetFormat.number(snap.blocksUntilHalving)) to halving")
-                        .font(.caption2)
-                }
+                LockStat(label: Text("Block height"),
+                         value: WidgetFormat.number(snap.blockHeight),
+                         sub: Text("\(WidgetFormat.number(snap.blocksUntilHalving)) to halving"))
 
             default: // systemSmall (home)
                 VStack(alignment: .leading, spacing: 0) {

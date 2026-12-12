@@ -291,60 +291,60 @@
         }
       }
     },
-    "%@ · %@ blocks left" : {
+    "24h" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ · noch %@ Blöcke"
+            "value" : "24h"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ · faltan %@ bloques"
+            "value" : "24h"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ · %@ blocs restants"
+            "value" : "24h"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ · faltam %@ blocos"
+            "value" : "24h"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ · mancano %@ blocchi"
+            "value" : "24h"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ · 残り %@ ブロック"
+            "value" : "24時間"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ · %@블록 남음"
+            "value" : "24시간"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ · 还剩 %@ 个区块"
+            "value" : "24小时"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ · 還剩 %@ 個區塊"
+            "value" : "24小時"
           }
         }
       }
@@ -407,6 +407,67 @@
         }
       }
     },
+    "AUD ($)" : {
+      "shouldTranslate" : false
+    },
+    "App currency" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Währung der App"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moneda de la app"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devise de l'app"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moeda do app"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valuta dell'app"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリの通貨"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱 통화"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App 货币"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App 貨幣"
+          }
+        }
+      }
+    },
     "BLOCK" : {
       "localizations" : {
         "de" : {
@@ -464,6 +525,9 @@
           }
         }
       }
+    },
+    "BRL (R$)" : {
+      "shouldTranslate" : false
     },
     "BTC price with a 24-hour trend line." : {
       "localizations" : {
@@ -877,6 +941,18 @@
         }
       }
     },
+    "CAD ($)" : {
+      "shouldTranslate" : false
+    },
+    "CHF (Fr)" : {
+      "shouldTranslate" : false
+    },
+    "CNY (¥)" : {
+      "shouldTranslate" : false
+    },
+    "CZK (Kč)" : {
+      "shouldTranslate" : false
+    },
     "Capacity" : {
       "localizations" : {
         "de" : {
@@ -989,6 +1065,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "通道"
+          }
+        }
+      }
+    },
+    "Choose the currency and whether to show the 24h change." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle die Währung und ob die Änderung über 24h angezeigt wird."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige la moneda y si se muestra la variación de 24h."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez la devise et indiquez si la variation sur 24h doit être affichée."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha a moeda e se a variação em 24h deve aparecer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli la valuta e se mostrare la variazione nelle 24h."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通貨と24時間の変動を表示するかどうかを選択します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "통화와 24시간 변동 표시 여부를 선택하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择货币以及是否显示 24 小时涨跌。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇貨幣以及是否顯示 24 小時漲跌。"
           }
         }
       }
@@ -1109,6 +1243,64 @@
         }
       }
     },
+    "Currency" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Währung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moneda"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devise"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moeda"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valuta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通貨"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "통화"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "货币"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "貨幣"
+          }
+        }
+      }
+    },
     "Difficulty" : {
       "localizations" : {
         "de" : {
@@ -1166,6 +1358,9 @@
           }
         }
       }
+    },
+    "EUR (€)" : {
+      "shouldTranslate" : false
     },
     "Fee" : {
       "localizations" : {
@@ -1283,121 +1478,11 @@
         }
       }
     },
-    "Fees · sat/vB" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gebühren · sat/vB"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comisiones · sat/vB"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Frais · sat/vB"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Taxas · sat/vB"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Commissioni · sat/vB"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "手数料 · sat/vB"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "수수료 · sat/vB"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "手续费 · sat/vB"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "手續費 · sat/vB"
-          }
-        }
-      }
+    "GBP (£)" : {
+      "shouldTranslate" : false
     },
-    "H %lld · M %lld · L %lld" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "H %lld · M %lld · N %lld"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A %lld · M %lld · B %lld"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "É %lld · M %lld · F %lld"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A %lld · M %lld · B %lld"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A %lld · M %lld · B %lld"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "高 %lld · 中 %lld · 低 %lld"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "높음 %lld · 보통 %lld · 낮음 %lld"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "高 %lld · 中 %lld · 低 %lld"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "高 %lld · 中 %lld · 低 %lld"
-          }
-        }
-      }
+    "HKD ($)" : {
+      "shouldTranslate" : false
     },
     "Halving" : {
       "localizations" : {
@@ -1515,64 +1600,6 @@
         }
       }
     },
-    "Halving %@ · %@ blocks" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Halving %@ · %@ Blöcke"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Halving %@ · %@ bloques"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Halving %@ · %@ blocs"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Halving %@ · %@ blocos"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Halving %@ · %@ blocchi"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "半減期 %@ · %@ ブロック"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "반감기 %@ · %@블록"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "减半 %@ · %@ 个区块"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "減半 %@ · %@ 個區塊"
-          }
-        }
-      }
-    },
     "Halving Countdown" : {
       "localizations" : {
         "de" : {
@@ -1631,60 +1658,60 @@
         }
       }
     },
-    "Halving countdown" : {
+    "Halving in %@ blocks" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Halving-Countdown"
+            "value" : "Halving in %@ Blöcken"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cuenta regresiva del halving"
+            "value" : "Halving en %@ bloques"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Compte à rebours du halving"
+            "value" : "Halving dans %@ blocs"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Contagem regressiva do halving"
+            "value" : "Halving em %@ blocos"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conto alla rovescia dell'halving"
+            "value" : "Halving tra %@ blocchi"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "半減期カウントダウン"
+            "value" : "半減期まで %@ ブロック"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "반감기 카운트다운"
+            "value" : "반감기까지 %@블록"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "减半倒计时"
+            "value" : "距减半 %@ 个区块"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "減半倒數"
+            "value" : "距減半 %@ 個區塊"
           }
         }
       }
@@ -1863,6 +1890,18 @@
         }
       }
     },
+    "IDR (Rp)" : {
+      "shouldTranslate" : false
+    },
+    "INR (₹)" : {
+      "shouldTranslate" : false
+    },
+    "JPY (¥)" : {
+      "shouldTranslate" : false
+    },
+    "KRW (₩)" : {
+      "shouldTranslate" : false
+    },
     "Lightning" : {
       "localizations" : {
         "de" : {
@@ -1979,60 +2018,60 @@
         }
       }
     },
-    "Live BTC price, with block height and fees." : {
+    "Live BTC price in the currency you choose, with the 24h change." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Live-BTC-Kurs mit Blockhöhe und Gebühren."
+            "value" : "Live-BTC-Kurs in der Währung deiner Wahl, mit der Änderung über 24h."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Precio de BTC en vivo, con altura de bloque y comisiones."
+            "value" : "Precio de BTC en vivo en la moneda que elijas, con la variación de 24h."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cours du BTC en direct, avec hauteur de bloc et frais."
+            "value" : "Cours du BTC en direct dans la devise de votre choix, avec la variation sur 24h."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cotação do BTC ao vivo, com altura do bloco e taxas."
+            "value" : "Cotação do BTC ao vivo na moeda que você escolher, com a variação em 24h."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prezzo di BTC in tempo reale, con altezza del blocco e commissioni."
+            "value" : "Prezzo di BTC in tempo reale nella valuta che scegli, con la variazione nelle 24h."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "リアルタイムのBTC価格とブロック高、手数料。"
+            "value" : "選んだ通貨でのリアルタイムのBTC価格と24時間の変動。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "실시간 BTC 시세와 블록 높이, 수수료."
+            "value" : "원하는 통화로 보는 실시간 BTC 시세와 24시간 변동."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "实时 BTC 价格，以及区块高度和手续费。"
+            "value" : "以你选择的货币显示实时 BTC 价格及 24 小时涨跌。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "即時 BTC 價格，以及區塊高度和手續費。"
+            "value" : "以你選擇的貨幣顯示即時 BTC 價格及 24 小時漲跌。"
           }
         }
       }
@@ -2094,6 +2133,9 @@
           }
         }
       }
+    },
+    "MXN (Mex$)" : {
+      "shouldTranslate" : false
     },
     "Market" : {
       "localizations" : {
@@ -2681,6 +2723,9 @@
         }
       }
     },
+    "PLN (zł)" : {
+      "shouldTranslate" : false
+    },
     "Premium" : {
       "localizations" : {
         "de" : {
@@ -2797,60 +2842,118 @@
         }
       }
     },
-    "Price · Chart" : {
+    "Price Chart" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kurs · Chart"
+            "value" : "Kurschart"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Precio · Gráfica"
+            "value" : "Gráfica de precio"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cours · Graphique"
+            "value" : "Graphique du cours"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cotação · Gráfico"
+            "value" : "Gráfico da cotação"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prezzo · Grafico"
+            "value" : "Grafico del prezzo"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "価格 · チャート"
+            "value" : "価格チャート"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "시세 · 차트"
+            "value" : "시세 차트"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "价格 · 图表"
+            "value" : "价格图表"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "價格 · 圖表"
+            "value" : "價格圖表"
+          }
+        }
+      }
+    },
+    "Price Options" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kursoptionen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opciones de precio"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Options du cours"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opções de cotação"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opzioni del prezzo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "価格のオプション"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시세 옵션"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "价格选项"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "價格選項"
           }
         }
       }
@@ -3029,6 +3132,9 @@
         }
       }
     },
+    "SEK (kr)" : {
+      "shouldTranslate" : false
+    },
     "Sats per US dollar." : {
       "localizations" : {
         "de" : {
@@ -3145,6 +3251,64 @@
         }
       }
     },
+    "Show 24h Change" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Änderung über 24h zeigen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar variación de 24h"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher la variation sur 24h"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar variação em 24h"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra variazione 24h"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "24時間の変動を表示"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "24시간 변동 표시"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示 24 小时涨跌"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示 24 小時漲跌"
+          }
+        }
+      }
+    },
     "Supply" : {
       "localizations" : {
         "de" : {
@@ -3202,6 +3366,12 @@
           }
         }
       }
+    },
+    "THB (฿)" : {
+      "shouldTranslate" : false
+    },
+    "TRY (₺)" : {
+      "shouldTranslate" : false
     },
     "The current Bitcoin block height." : {
       "localizations" : {
@@ -3376,6 +3546,9 @@
           }
         }
       }
+    },
+    "USD ($)" : {
+      "shouldTranslate" : false
     },
     "Unconfirmed transactions." : {
       "localizations" : {

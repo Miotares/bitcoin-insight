@@ -37,6 +37,15 @@ struct NetworkSnapshot: Codable {
         prices[currency.uppercased()] ?? prices["USD"] ?? 0
     }
 
+    /// Price change over the 24h series in percent (first vs. last point), nil
+    /// without a usable series. The series is USD, so for other currencies this is
+    /// the USD move; it differs only by that day's exchange-rate move.
+    var priceChange24h: Double? {
+        guard let p = priceUsdSeries, p.count >= 2, let first = p.first, let last = p.last,
+              first > 0 else { return nil }
+        return (last / first - 1) * 100
+    }
+
     /// Moscow Time (sats per US dollar) trend, derived from the USD price series.
     /// nil when there's no usable price series.
     var moscowSeries: [Double]? {
