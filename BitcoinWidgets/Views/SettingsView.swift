@@ -15,6 +15,14 @@ struct SettingsView: View {
     @State private var showPaywall = false
     @State private var isTogglingLock = false
 
+    /// App Store "Apple ID" of Bitcoin Insight (App Store Connect > App Information).
+    private static let appStoreID = "6753660088"
+
+    /// Opens the App Store app directly on the "Write a Review" sheet.
+    private static var writeReviewURL: URL? {
+        URL(string: "https://apps.apple.com/app/id\(appStoreID)?action=write-review")
+    }
+
     private var appVersion: String {
         Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "–"
     }
@@ -246,6 +254,20 @@ struct SettingsView: View {
                             } label: {
                                 SettingsRow(
                                     title: "Send Feedback",
+                                    showChevron: true
+                                )
+                            }
+                            .buttonStyle(.plain)
+
+                            Divider().padding(.leading, 16)
+
+                            Button {
+                                if let url = Self.writeReviewURL {
+                                    openURL(url)
+                                }
+                            } label: {
+                                SettingsRow(
+                                    title: "Rate Bitcoin Insight",
                                     showChevron: true
                                 )
                             }
