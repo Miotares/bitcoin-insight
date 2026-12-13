@@ -13,6 +13,7 @@ Dauerhaftes Wissen über Bitcoin Insight: Grundsatz- und Designentscheidungen, w
 ## Produkt und Geschäftsmodell
 - Premium ist ein einmaliger Lifetime-Kauf und schaltet nur die Widgets frei. Alles andere bleibt gratis. (2026-06-13, Merlin)
 - Explore-Tab ohne Verlauf: Suchen werden nicht gespeichert, der Live-Block-Feed läuft nur bei aktivem Tab und App im Vordergrund. (2026-06-24, Merlin)
+- Live-Mempool gehört in den Explore-Tab über den Block-Feed und teilt sich dessen Socket. Im Stromsparmodus pausiert er, wählbar sind nur die ersten 4 projizierten Blöcke (der letzte sammelt den ganzen Rest). (2026-12-13, Merlin)
 - Moscow Time ist immer sats pro US-Dollar, weil der Begriff so definiert ist. Sie folgt nie der gewählten Währung. (2026-12-07, Merlin)
 
 ## Bedienung und Design

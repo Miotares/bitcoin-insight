@@ -3,8 +3,9 @@
 //  BitcoinWidgets
 //
 //  The Explore tab: a calm, native, tracking-free block explorer. Search any
-//  block / transaction / address, and watch the chain advance live. The live
-//  feed is push-based (websocket) and only runs while this tab is on screen.
+//  block / transaction / address, watch the next block fill up live and the
+//  chain advance. The live parts are push-based (one websocket) and only run
+//  while this tab is on screen.
 //
 
 import SwiftUI
@@ -35,6 +36,11 @@ struct ExploreView: View {
                 ScrollView {
                     VStack(spacing: Theme.Spacing.xxl) {
                         searchBar
+                        LiveMempoolSection(
+                            model: vm.mempool,
+                            onSelect: vm.selectMempoolBlock,
+                            onOpenTx: { path.append(.tx(txid: $0)) }
+                        )
                         blockFeed
                     }
                     .padding(.vertical, Theme.Spacing.lg)

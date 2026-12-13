@@ -59,11 +59,28 @@ struct RecentBlock: Identifiable, Decodable, Equatable {
     }
 }
 
-/// Tolerant envelope for websocket frames. We only subscribed to `blocks`, so
-/// every other key the server pushes is simply ignored.
+/// Tolerant envelope for websocket frames. Each key decodes on its own, so a
+/// change in one payload can't take the others down with it; keys we don't use
+/// are ignored.
 struct WSEnvelope: Decodable {
     let block: RecentBlock?
     let blocks: [RecentBlock]?
+    let mempoolBlocks: [ProjectedBlock]?
+    let projectedTransactions: ProjectedBlockTransactions?
+
+    private enum Keys: String, CodingKey {
+        case block, blocks
+        case mempoolBlocks = "mempool-blocks"
+        case projectedTransactions = "projected-block-transactions"
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: Keys.self)
+        block = try? c.decodeIfPresent(RecentBlock.self, forKey: .block)
+        blocks = try? c.decodeIfPresent([RecentBlock].self, forKey: .blocks)
+        mempoolBlocks = try? c.decodeIfPresent([ProjectedBlock].self, forKey: .mempoolBlocks)
+        projectedTransactions = try? c.decodeIfPresent(ProjectedBlockTransactions.self, forKey: .projectedTransactions)
+    }
 }
 
 // MARK: - Transaction detail (`GET /api/tx/{txid}`)

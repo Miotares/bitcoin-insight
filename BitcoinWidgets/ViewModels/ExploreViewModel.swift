@@ -9,6 +9,10 @@
 //    time the tab opens, then kept live over ONE websocket connection
 //    (`wss://mempool.space/api/v1/ws`, subscribed to `blocks`). New blocks are
 //    PUSHED (~every 10 min) — no polling timer.
+//  • The same socket feeds the live mempool view (`LiveMempoolModel`): the
+//    projected blocks (`mempool-blocks`) and the transactions of the watched one
+//    (`track-mempool-block`, one snapshot, then deltas about once a second).
+//    In Low Power Mode only blocks are subscribed, as before.
 //  • The socket only runs while the tab is visible and the app is foregrounded
 //    (started in onAppear / scenePhase .active, torn down otherwise).
 //  • Search and detail lookups are user-initiated, never background work.
@@ -36,6 +40,17 @@ final class ExploreViewModel: ObservableObject {
     private var liveTask: Task<Void, Never>?
     private var isLiveActive = false
     private let maxBlocks = 20
+    private var powerObserver: AnyCancellable?
+
+    /// Live mempool view, fed by this view model's socket.
+    let mempool = LiveMempoolModel()
+
+    init() {
+        powerObserver = NotificationCenter.default
+            .publisher(for: ProcessInfo.powerStateDidChangeNotification)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.powerStateChanged() }
+    }
 
     // MARK: - Lifecycle
 
@@ -84,6 +99,7 @@ final class ExploreViewModel: ObservableObject {
 
     func stopLive() {
         isLiveActive = false
+        mempool.socketClosed()
         wsTask?.cancel(with: .goingAway, reason: nil)
         wsTask = nil
         liveTask?.cancel()
@@ -95,8 +111,12 @@ final class ExploreViewModel: ObservableObject {
         let task = URLSession.shared.webSocketTask(with: wsURL)
         wsTask = task
         task.resume()
-        // Subscribe to block events only.
-        task.send(.string(#"{"action":"want","data":["blocks"]}"#)) { _ in }
+        if mempool.isPaused {
+            task.send(.string(#"{"action":"want","data":["blocks"]}"#)) { _ in }
+        } else {
+            task.send(.string(#"{"action":"want","data":["blocks","mempool-blocks"]}"#)) { _ in }
+            requestMempoolSnapshot()
+        }
 
         receiveLoop: while isLiveActive, !Task.isCancelled {
             switch await Self.receive(task) {
@@ -111,6 +131,7 @@ final class ExploreViewModel: ObservableObject {
 
         task.cancel(with: .goingAway, reason: nil)
         if wsTask === task { wsTask = nil }
+        mempool.socketClosed()
     }
 
     private func handle(_ data: Data) {
@@ -127,7 +148,44 @@ final class ExploreViewModel: ObservableObject {
             ingest(blocks, signalNewTip: false)
         }
         if let block = env.block {
+            let previousTip = blocks.first?.height ?? 0
             ingest([block], signalNewTip: true)
+            if block.height > previousTip, !mempool.isPaused {
+                mempool.blockMined()
+                requestMempoolSnapshot()
+            }
+        }
+        if let upcoming = env.mempoolBlocks, mempool.ingest(upcoming: upcoming) {
+            requestMempoolSnapshot()
+        }
+        if let projected = env.projectedTransactions {
+            mempool.ingest(projected)
+        }
+    }
+
+    // MARK: - Live mempool
+
+    /// Switches the live view to another projected block.
+    func selectMempoolBlock(_ index: Int) {
+        mempool.select(index)
+        requestMempoolSnapshot()
+    }
+
+    /// (Re)subscribes to the watched projected block; the server answers with a
+    /// full snapshot, after which deltas follow.
+    private func requestMempoolSnapshot() {
+        guard let task = wsTask, !mempool.isPaused else { return }
+        task.send(.string(#"{"track-mempool-block":\#(mempool.selectedIndex)}"#)) { _ in }
+    }
+
+    /// Low Power Mode toggled: restart the socket with the matching subscriptions.
+    private func powerStateChanged() {
+        let paused = ProcessInfo.processInfo.isLowPowerModeEnabled
+        guard paused != mempool.isPaused else { return }
+        mempool.isPaused = paused
+        if isLiveActive {
+            stopLive()
+            startLive()
         }
     }
 

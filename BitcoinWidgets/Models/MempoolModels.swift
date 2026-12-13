@@ -127,10 +127,15 @@ nonisolated struct MempoolStatEntry: Decodable, Sendable {
     var date: Date { Date(timeIntervalSince1970: added) }
 }
 
-/// One projected block from `/api/v1/fees/mempool-blocks`.
-nonisolated struct ProjectedBlock: Decodable, Sendable {
+/// One projected block from `/api/v1/fees/mempool-blocks` (also pushed live over
+/// the websocket as `mempool-blocks`).
+nonisolated struct ProjectedBlock: Decodable, Equatable, Sendable {
     /// [min, 10th, 25th, 50th, 75th, 90th, max] fee rates in sat/vB.
     let feeRange: [Double]
+    let blockVSize: Double
+    let nTx: Int
+    let totalFees: Int
+    let medianFee: Double
 }
 
 /// Minimal block header from `/api/v1/blocks`.
