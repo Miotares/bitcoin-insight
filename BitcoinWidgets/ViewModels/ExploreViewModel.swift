@@ -47,7 +47,7 @@ final class ExploreViewModel: ObservableObject {
 
     init() {
         powerObserver = NotificationCenter.default
-            .publisher(for: ProcessInfo.powerStateDidChangeNotification)
+            .publisher(for: .NSProcessInfoPowerStateDidChange)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.powerStateChanged() }
     }
