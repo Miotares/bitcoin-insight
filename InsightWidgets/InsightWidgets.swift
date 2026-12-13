@@ -131,6 +131,8 @@ struct StatsEntry: TimelineEntry {
     let isPremium: Bool
     /// Price widgets: show the 24h change (a widget option, on by default).
     var showChange = true
+    /// Lock screen look (a widget option, Bold by default).
+    var style: LockStyle = .bold
 
     /// The 24h change to show, or nil when switched off or the series is missing.
     func change(_ snapshot: NetworkSnapshot) -> Double? {
@@ -139,24 +141,27 @@ struct StatsEntry: TimelineEntry {
 }
 
 /// Fetch, cache and premium logic shared by the static widgets (Provider) and the
-/// configurable price widgets (PriceProvider), which differ only in currency and
-/// the 24h-change option.
+/// configurable widgets (IntentStatsProvider), which add currency, the 24h change
+/// and the lock screen style.
 enum StatsTimeline {
     static func placeholder() -> StatsEntry {
         StatsEntry(date: Date(), snapshot: .preview, currency: "USD", isPremium: true)
     }
 
-    static func snapshotEntry(currency: String, showChange: Bool = true, isPreview: Bool) -> StatsEntry {
+    static func snapshotEntry(currency: String, showChange: Bool = true, style: LockStyle = .bold,
+                              isPreview: Bool) -> StatsEntry {
         StatsEntry(
             date: Date(),
             snapshot: AppGroupStore.loadCachedSnapshot() ?? .preview,
             currency: currency,
             isPremium: isPreview ? true : AppGroupStore.isPremium,
-            showChange: showChange
+            showChange: showChange,
+            style: style
         )
     }
 
-    static func timeline(currency: String, showChange: Bool = true) async -> Timeline<StatsEntry> {
+    static func timeline(currency: String, showChange: Bool = true,
+                         style: LockStyle = .bold) async -> Timeline<StatsEntry> {
         guard AppGroupStore.isPremium else {
             let entry = StatsEntry(date: Date(), snapshot: nil, currency: currency, isPremium: false)
             return Timeline(entries: [entry], policy: .after(Date().addingTimeInterval(6 * 3600)))
@@ -172,7 +177,7 @@ enum StatsTimeline {
         }
 
         let entry = StatsEntry(date: Date(), snapshot: snapshot, currency: currency,
-                               isPremium: true, showChange: showChange)
+                               isPremium: true, showChange: showChange, style: style)
         // Request a tight cadence; WidgetKit still throttles to ~15-60 min.
         let next = Date().addingTimeInterval(snapshot == nil ? 2 * 60 : 5 * 60)
         return Timeline(entries: [entry], policy: .after(next))
@@ -202,7 +207,7 @@ struct Provider: TimelineProvider {
 struct InsightWidgets: Widget {
     let kind = "InsightWidgets"
     var body: some WidgetConfiguration {
-        AppIntentConfiguration(kind: kind, intent: PriceWidgetIntent.self, provider: PriceProvider()) { entry in
+        AppIntentConfiguration(kind: kind, intent: PriceWidgetIntent.self, provider: IntentStatsProvider<PriceWidgetIntent>()) { entry in
             PriceWidgetView(entry: entry)
                 .containerBackground(.fill.tertiary, for: .widget)
         }
@@ -219,7 +224,7 @@ struct InsightWidgets: Widget {
 struct PriceChartWidget: Widget {
     let kind = "InsightPriceChart"
     var body: some WidgetConfiguration {
-        AppIntentConfiguration(kind: kind, intent: PriceWidgetIntent.self, provider: PriceProvider()) { entry in
+        AppIntentConfiguration(kind: kind, intent: PriceWidgetIntent.self, provider: IntentStatsProvider<PriceWidgetIntent>()) { entry in
             PriceChartWidgetView(entry: entry)
                 .containerBackground(.fill.tertiary, for: .widget)
         }
@@ -233,7 +238,7 @@ struct PriceChartWidget: Widget {
 struct NetworkWidget: Widget {
     let kind = "InsightNetwork"
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: Provider()) { entry in
+        AppIntentConfiguration(kind: kind, intent: StyleWidgetIntent.self, provider: IntentStatsProvider<StyleWidgetIntent>()) { entry in
             NetworkWidgetView(entry: entry)
                 .containerBackground(.fill.tertiary, for: .widget)
         }
@@ -247,7 +252,7 @@ struct NetworkWidget: Widget {
 struct HalvingWidget: Widget {
     let kind = "InsightHalving"
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: Provider()) { entry in
+        AppIntentConfiguration(kind: kind, intent: StyleWidgetIntent.self, provider: IntentStatsProvider<StyleWidgetIntent>()) { entry in
             HalvingWidgetView(entry: entry)
                 .containerBackground(.fill.tertiary, for: .widget)
         }
@@ -261,7 +266,7 @@ struct HalvingWidget: Widget {
 struct BlockHeightWidget: Widget {
     let kind = "InsightBlock"
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: Provider()) { entry in
+        AppIntentConfiguration(kind: kind, intent: StyleWidgetIntent.self, provider: IntentStatsProvider<StyleWidgetIntent>()) { entry in
             BlockWidgetView(entry: entry)
                 .containerBackground(.fill.tertiary, for: .widget)
         }
@@ -276,7 +281,7 @@ struct BlockHeightWidget: Widget {
 struct MoscowWidget: Widget {
     let kind = "InsightMoscow"
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: Provider()) { entry in
+        AppIntentConfiguration(kind: kind, intent: StyleWidgetIntent.self, provider: IntentStatsProvider<StyleWidgetIntent>()) { entry in
             MoscowWidgetView(entry: entry).containerBackground(.fill.tertiary, for: .widget)
         }
         .configurationDisplayName("Moscow Time")
@@ -288,7 +293,7 @@ struct MoscowWidget: Widget {
 struct FeesWidget: Widget {
     let kind = "InsightFees"
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: Provider()) { entry in
+        AppIntentConfiguration(kind: kind, intent: StyleWidgetIntent.self, provider: IntentStatsProvider<StyleWidgetIntent>()) { entry in
             FeesWidgetView(entry: entry).containerBackground(.fill.tertiary, for: .widget)
         }
         .configurationDisplayName("Fees")
@@ -300,7 +305,7 @@ struct FeesWidget: Widget {
 struct HashrateWidget: Widget {
     let kind = "InsightHashrate"
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: Provider()) { entry in
+        AppIntentConfiguration(kind: kind, intent: StyleWidgetIntent.self, provider: IntentStatsProvider<StyleWidgetIntent>()) { entry in
             HashrateWidgetView(entry: entry).containerBackground(.fill.tertiary, for: .widget)
         }
         .configurationDisplayName("Hashrate")
@@ -312,7 +317,7 @@ struct HashrateWidget: Widget {
 struct MempoolWidget: Widget {
     let kind = "InsightMempool"
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: Provider()) { entry in
+        AppIntentConfiguration(kind: kind, intent: StyleWidgetIntent.self, provider: IntentStatsProvider<StyleWidgetIntent>()) { entry in
             MempoolWidgetView(entry: entry).containerBackground(.fill.tertiary, for: .widget)
         }
         .configurationDisplayName("Mempool")
@@ -324,7 +329,7 @@ struct MempoolWidget: Widget {
 struct SupplyWidget: Widget {
     let kind = "InsightSupply"
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: Provider()) { entry in
+        AppIntentConfiguration(kind: kind, intent: StyleWidgetIntent.self, provider: IntentStatsProvider<StyleWidgetIntent>()) { entry in
             SupplyWidgetView(entry: entry).containerBackground(.fill.tertiary, for: .widget)
         }
         .configurationDisplayName("Circulating Supply")

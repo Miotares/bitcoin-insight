@@ -4,8 +4,8 @@
 //
 //  Entry views for each widget + shared building blocks.
 //  Home layouts are deliberately typographic — no decorative SF icons.
-//  Lock screen layouts show one big value per widget (LockStat), so they stay
-//  readable at a glance.
+//  Lock screen layouts show one value per widget (LockStat), big in the Bold
+//  style so they stay readable at a glance, small in the Minimal style.
 //
 
 import WidgetKit
@@ -86,43 +86,53 @@ struct ChangeLabel: View {
     }
 }
 
-/// Lock screen rectangular layout: a small label, one big value and at most one
-/// small line below. Leading-aligned so every lock screen widget lines up.
+extension EnvironmentValues {
+    /// The lock screen style a widget's options picked (set by WidgetGate).
+    @Entry var lockStyle: LockStyle = .bold
+}
+
+/// Lock screen rectangular layout: a small label, one value and at most one small
+/// line below. Bold makes the value big; Minimal keeps the quiet, small scale.
+/// Leading-aligned so every lock screen widget lines up.
 struct LockStat: View {
+    @Environment(\.lockStyle) private var style
     let label: Text
     let value: String
     var sub: Text? = nil
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        let bold = style == .bold
+        VStack(alignment: .leading, spacing: bold ? 0 : 1) {
             label
-                .font(.caption).fontWeight(.semibold)
+                .font(bold ? .caption.weight(.semibold) : .caption2)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
             Text(verbatim: value)
-                .font(.system(.title3, design: .rounded).weight(.bold))
+                .font(.system(bold ? .title3 : .headline, design: .rounded).weight(bold ? .bold : .semibold))
                 .minimumScaleFactor(0.5).lineLimit(1)
             if let sub {
-                sub.font(.caption).minimumScaleFactor(0.7).lineLimit(1)
+                sub.font(bold ? .caption : .caption2).minimumScaleFactor(0.7).lineLimit(1)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
-/// Lock screen circular layout: system disc, an optional small top line and one
-/// big compact value.
+/// Lock screen circular layout: an optional small top line and one compact value.
+/// Bold sits on the system disc with a big value; Minimal is small, without disc.
 struct CircularValue: View {
+    @Environment(\.lockStyle) private var style
     var top: Text? = nil
     let value: String
     var body: some View {
+        let bold = style == .bold
         ZStack {
-            AccessoryWidgetBackground()
-            VStack(spacing: -1) {
+            if bold { AccessoryWidgetBackground() }
+            VStack(spacing: bold ? -1 : 0) {
                 if let top {
-                    top.font(.system(size: 10, weight: .semibold)).lineLimit(1)
+                    top.font(.system(size: bold ? 10 : 9, weight: bold ? .semibold : .medium)).lineLimit(1)
                 }
                 Text(verbatim: value)
-                    .font(.system(.title3, design: .rounded).weight(.bold))
+                    .font(.system(bold ? .title3 : .caption, design: .rounded).weight(.bold))
                     .minimumScaleFactor(0.5).lineLimit(1)
             }
             .padding(.horizontal, 6)
@@ -250,7 +260,7 @@ struct WidgetGate<Content: View>: View {
         if !entry.isPremium {
             LockedView(family: family)
         } else if let snap = entry.snapshot {
-            content(snap).widgetURL(deepLink)
+            content(snap).widgetURL(deepLink).environment(\.lockStyle, entry.style)
         } else {
             ProgressView()
         }

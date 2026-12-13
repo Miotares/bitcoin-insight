@@ -18,7 +18,7 @@ Dauerhaftes Wissen über Bitcoin Insight: Grundsatz- und Designentscheidungen, w
 ## Bedienung und Design
 - „Editorial flat“: flache Karten, nur Orange plus Grün/Rot, reines Schwarz. Deshalb wurden die Wallet-Farben entfernt; das Feld `colorHex` bleibt nur fürs Decoding alter Daten. (2026-06-13, Merlin)
 - Fees-Chart zeigt Bucket-Mittelwerte mit Glättung statt Rohdaten, sonst entsteht ein Sägezahn. (2026-10-23, Claude)
-- Lock-Screen-Widgets zeigen je einen großen Wert: kleines Label, großer Wert, höchstens eine Zusatzzeile oder Sparkline. Nutzer fanden die alte Caption-Schrift zu klein. (2026-12-13, Merlin)
+- Lock-Screen-Widgets zeigen einen Wert, höchstens eine Zusatzzeile oder Sparkline. Stil pro Widget unter „Widget bearbeiten“: Prägnant (großer Wert, Standard, weil die alte Schrift zu klein war) oder Minimal (kleine Schrift). (2026-12-13, Merlin)
 - Preis-Widgets haben eine Währung pro Widget (Standard: App-Währung) und eine abschaltbare 24h-Änderung. Die Änderung kommt für alle Währungen aus der USD-24h-Kurve, ohne neue Anfrage. (2026-12-13, Merlin)
 
 ## Daten und Technik
