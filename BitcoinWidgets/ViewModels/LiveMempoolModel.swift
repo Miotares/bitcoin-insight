@@ -40,6 +40,8 @@ final class LiveMempoolModel: ObservableObject {
     private(set) var departures: [Departure] = []
     /// Fee-rate span of the current snapshot, for the tile brightness.
     private var rateScale: (low: Double, high: Double) = (1, 10)
+    /// Sorted fee rates of the current snapshot, for the rank part of the brightness.
+    private var sortedRates: [Double] = []
 
     /// Deltas are ignored between a block being mined (or a selection change)
     /// and the fresh snapshot, so they can't land on a stale grid.
@@ -117,7 +119,7 @@ final class LiveMempoolModel: ObservableObject {
     func blockMined() {
         let now = Date()
         departures = state.tiles.map { txid, tile in
-            Departure(tile: tile, rate: state.txs[txid]?.rate ?? rateScale.low, start: now, mined: true)
+            Departure(tile: tile, rate: state.txs[txid]?.rate ?? 0, start: now, mined: true)
         }
         arrivals = [:]
         state = NextBlockState()
@@ -138,13 +140,25 @@ final class LiveMempoolModel: ObservableObject {
 
     // MARK: - Drawing helpers
 
-    /// Brightness of a tile, 0.25 for the cheapest to 1 for the most expensive
-    /// transaction of the block, on a log scale (fee rates span orders of magnitude).
+    /// Brightness of a tile, 0.2 for the cheapest to 1 for the most expensive
+    /// transaction of the block. Half of it is the fee rate on a log scale (rates
+    /// span orders of magnitude), half its rank in the block, so the block keeps
+    /// a visible gradient even when nearly all fees sit at the same low rate.
     func opacity(forRate rate: Double) -> Double {
         let low = log(rateScale.low), high = log(rateScale.high)
-        guard high > low else { return 0.6 }
-        let t = (log(max(rate, rateScale.low)) - low) / (high - low)
-        return 0.25 + 0.75 * min(max(t, 0), 1)
+        let value = high > low ? (log(max(rate, rateScale.low)) - low) / (high - low) : 0.5
+        let rank = sortedRates.isEmpty ? 0.5 : Double(lowerBound(of: rate)) / Double(sortedRates.count)
+        return 0.2 + 0.8 * (0.5 * min(max(value, 0), 1) + 0.5 * rank)
+    }
+
+    /// Number of snapshot rates below `rate` (binary search).
+    private func lowerBound(of rate: Double) -> Int {
+        var lo = 0, hi = sortedRates.count
+        while lo < hi {
+            let mid = (lo + hi) / 2
+            if sortedRates[mid] < rate { lo = mid + 1 } else { hi = mid }
+        }
+        return lo
     }
 
     func isAnimating(at date: Date) -> Bool {
@@ -156,6 +170,7 @@ final class LiveMempoolModel: ObservableObject {
 
     private func updateRateScale() {
         let rates = state.txs.values.map(\.rate).filter { $0 > 0 }.sorted()
+        sortedRates = rates
         guard !rates.isEmpty else { return }
         // 5th to 95th percentile, so one 500 sat/vB outlier doesn't dim everything else.
         let low = max(rates[rates.count / 20], 0.01)
