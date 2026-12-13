@@ -3,26 +3,11 @@
 //  InsightWidgets
 //
 //  Entry views for the extended widget catalog (single metrics + themed bundles).
-//  Reuses HomeLabel / BigValue / StatBlock / WidgetGate from WidgetViews.swift.
+//  Reuses HomeLabel / BigValue / StatBlock / LockStat / WidgetGate from WidgetViews.swift.
 //
 
 import WidgetKit
 import SwiftUI
-
-// Small gate wrapper to keep each view tidy. An optional `deepLink` makes an
-// unlocked single-metric widget open its matching in-app detail view on tap; the
-// locked state keeps its own paywall link.
-private struct Gate<Content: View>: View {
-    let family: WidgetFamily
-    let entry: StatsEntry
-    var deepLink: URL? = nil
-    @ViewBuilder var content: (NetworkSnapshot) -> Content
-    var body: some View {
-        if !entry.isPremium { LockedView(family: family) }
-        else if let s = entry.snapshot { content(s).widgetURL(deepLink) }
-        else { ProgressView() }
-    }
-}
 
 // MARK: - Moscow Time
 
@@ -30,15 +15,13 @@ struct MoscowWidgetView: View {
     @Environment(\.widgetFamily) private var family
     var entry: StatsEntry
     var body: some View {
-        Gate(family: family, entry: entry, deepLink: WidgetLink.detail("moscow")) { s in
+        WidgetGate(family: family, entry: entry, deepLink: WidgetLink.detail("moscow")) { s in
             switch family {
             case .accessoryInline:
                 Text(verbatim: "\(WidgetFormat.number(s.moscowTime)) sats/$")
             case .accessoryRectangular:
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Moscow Time").fontWeight(.semibold)
-                    Text(verbatim: "\(WidgetFormat.number(s.moscowTime)) sats/$")
-                }.font(.caption)
+                LockStat(label: Text("Moscow Time"), value: WidgetFormat.number(s.moscowTime),
+                         sub: Text(verbatim: "sats/$"))
             default:
                 VStack(alignment: .leading, spacing: 0) {
                     HomeLabel("Moscow Time")
@@ -73,13 +56,12 @@ struct FeesWidgetView: View {
     @Environment(\.widgetFamily) private var family
     var entry: StatsEntry
     var body: some View {
-        Gate(family: family, entry: entry, deepLink: WidgetLink.detail("fees")) { s in
+        WidgetGate(family: family, entry: entry, deepLink: WidgetLink.detail("fees")) { s in
             switch family {
             case .accessoryRectangular:
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Fees · sat/vB").fontWeight(.semibold)
-                    Text("H \(s.feeHigh) · M \(s.feeMedium) · L \(s.feeLow)")
-                }.font(.caption)
+                // The big value is the next-block (high) fee; the other tiers below.
+                LockStat(label: Text("Fees"), value: "\(s.feeHigh) sat/vB",
+                         sub: Text("Medium") + Text(verbatim: " \(s.feeMedium)   ") + Text("Low") + Text(verbatim: " \(s.feeLow)"))
             default:
                 VStack(alignment: .leading, spacing: 8) {
                     HomeLabel("Fees")
@@ -98,17 +80,13 @@ struct HashrateWidgetView: View {
     @Environment(\.widgetFamily) private var family
     var entry: StatsEntry
     var body: some View {
-        Gate(family: family, entry: entry, deepLink: WidgetLink.detail("hashrate")) { s in
+        WidgetGate(family: family, entry: entry, deepLink: WidgetLink.detail("hashrate")) { s in
             switch family {
             case .accessoryRectangular:
                 HStack(alignment: .center, spacing: 8) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Hashrate").fontWeight(.semibold)
-                        Text(WidgetFormat.hashrate(s.hashrate))
-                    }.font(.caption)
+                    LockStat(label: Text("Hashrate"), value: WidgetFormat.hashrate(s.hashrate))
                     if let series = s.hashrateSeries {
-                        Spacer(minLength: 4)
-                        LockSparkline(values: series).frame(width: 58)
+                        LockSparkline(values: series).frame(width: 52)
                     }
                 }
             default:
@@ -134,18 +112,13 @@ struct MempoolWidgetView: View {
     @Environment(\.widgetFamily) private var family
     var entry: StatsEntry
     var body: some View {
-        Gate(family: family, entry: entry, deepLink: WidgetLink.detail("mempool")) { s in
+        WidgetGate(family: family, entry: entry, deepLink: WidgetLink.detail("mempool")) { s in
             switch family {
             case .accessoryRectangular:
-                // TEST: text on the left, tiny monochrome 24h sparkline on the right.
                 HStack(alignment: .center, spacing: 8) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Mempool").fontWeight(.semibold)
-                        Text("\(WidgetFormat.number(s.mempoolCount)) txs")
-                    }.font(.caption)
+                    LockStat(label: Text("Mempool"), value: WidgetFormat.number(s.mempoolCount))
                     if let series = s.mempoolSeries {
-                        Spacer(minLength: 4)
-                        LockSparkline(values: series).frame(width: 58)
+                        LockSparkline(values: series).frame(width: 52)
                     }
                 }
             default:
@@ -170,25 +143,24 @@ struct PriceChartWidgetView: View {
     @Environment(\.widgetFamily) private var family
     var entry: StatsEntry
     var body: some View {
-        Gate(family: family, entry: entry, deepLink: WidgetLink.detail("price")) { s in
-            let price = s.price(for: entry.currency)
+        WidgetGate(family: family, entry: entry, deepLink: WidgetLink.detail("price")) { s in
+            let priceText = WidgetFormat.price(s.price(for: entry.currency), currency: entry.currency)
+            let code = entry.currency.uppercased()
+            let change = entry.change(s)
             switch family {
             case .accessoryRectangular:
                 HStack(alignment: .center, spacing: 8) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: "BTC/\(entry.currency.uppercased())").fontWeight(.semibold)
-                        Text(WidgetFormat.price(price, currency: entry.currency))
-                    }.font(.caption).lineLimit(1)
+                    LockStat(label: Text(verbatim: "BTC/\(code)"), value: priceText, sub: lockChange(change))
                     if let series = s.priceUsdSeries {
-                        Spacer(minLength: 4)
-                        LockSparkline(values: series).frame(width: 58)
+                        LockSparkline(values: series).frame(width: 52)
                     }
                 }
             default: // systemSmall (home)
                 VStack(alignment: .leading, spacing: 0) {
-                    HStack(spacing: 6) { BrandLogo(size: 16); HomeLabel("BTC/\(entry.currency.uppercased())") }
+                    HomeLabel("BTC/\(code)")
                     Spacer(minLength: 6)
-                    BigValue(text: WidgetFormat.price(price, currency: entry.currency), size: 28)
+                    BigValue(text: priceText, size: 28)
+                    if let change { ChangeLabel(percent: change).padding(.top, 2) }
                     if let series = s.priceUsdSeries {
                         Spacer(minLength: 8)
                         WidgetSparkline(values: series)
@@ -205,15 +177,13 @@ struct SupplyWidgetView: View {
     @Environment(\.widgetFamily) private var family
     var entry: StatsEntry
     var body: some View {
-        Gate(family: family, entry: entry, deepLink: WidgetLink.detail("supply")) { s in
+        WidgetGate(family: family, entry: entry, deepLink: WidgetLink.detail("supply")) { s in
             let pct = WidgetFormat.decimal(s.supplyPercent, digits: 2)
             let mined = WidgetFormat.decimal(s.circulatingSupply / 1_000_000, digits: 1) + "M"
             switch family {
             case .accessoryRectangular:
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Circulating supply").fontWeight(.semibold)
-                    Text(verbatim: "\(pct)% · \(mined) BTC")
-                }.font(.caption)
+                LockStat(label: Text("Circulating supply"), value: "\(pct)%",
+                         sub: Text(verbatim: "\(mined) / 21M BTC"))
             default:
                 VStack(alignment: .leading, spacing: 0) {
                     HomeLabel("Supply")
@@ -235,7 +205,7 @@ struct LightningWidgetView: View {
     @Environment(\.widgetFamily) private var family
     var entry: StatsEntry
     var body: some View {
-        Gate(family: family, entry: entry, deepLink: WidgetLink.detail("lightning")) { s in
+        WidgetGate(family: family, entry: entry, deepLink: WidgetLink.detail("lightning")) { s in
             switch family {
             case .systemMedium:
                 VStack(alignment: .leading, spacing: 0) {
@@ -271,7 +241,7 @@ struct MiningWidgetView: View {
     @Environment(\.widgetFamily) private var family
     var entry: StatsEntry
     var body: some View {
-        Gate(family: family, entry: entry) { s in
+        WidgetGate(family: family, entry: entry) { s in
             VStack(alignment: .leading, spacing: 0) {
                 HomeLabel("Mining")
                 Spacer(minLength: 10)
@@ -295,10 +265,10 @@ struct MarketWidgetView: View {
     @Environment(\.widgetFamily) private var family
     var entry: StatsEntry
     var body: some View {
-        Gate(family: family, entry: entry) { s in
+        WidgetGate(family: family, entry: entry) { s in
             let pct = WidgetFormat.decimal(s.supplyPercent, digits: 1)
             VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: 6) { BrandLogo(size: 18); HomeLabel("Market") }
+                HomeLabel("Market")
                 Spacer(minLength: 10)
                 HStack(alignment: .top, spacing: 0) {
                     StatBlock(label: "Price", value: WidgetFormat.price(s.price(for: entry.currency), currency: entry.currency))
@@ -319,14 +289,10 @@ struct OverviewWidgetView: View {
     @Environment(\.widgetFamily) private var family
     var entry: StatsEntry
     var body: some View {
-        Gate(family: family, entry: entry) { s in
+        WidgetGate(family: family, entry: entry) { s in
             let halvingPct = Int(s.halvingProgress * 100)
             VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 8) {
-                    BrandLogo(size: 22)
-                    HomeLabel("Bitcoin Insight")
-                    Spacer()
-                }
+                HomeLabel("Bitcoin Insight")
                 BigValue(text: WidgetFormat.price(s.price(for: entry.currency), currency: entry.currency), size: 40)
 
                 Divider()

@@ -18,12 +18,15 @@ Dauerhaftes Wissen über Bitcoin Insight: Grundsatz- und Designentscheidungen, w
 ## Bedienung und Design
 - „Editorial flat“: flache Karten, nur Orange plus Grün/Rot, reines Schwarz. Deshalb wurden die Wallet-Farben entfernt; das Feld `colorHex` bleibt nur fürs Decoding alter Daten. (2026-06-13, Merlin)
 - Fees-Chart zeigt Bucket-Mittelwerte mit Glättung statt Rohdaten, sonst entsteht ein Sägezahn. (2026-10-23, Claude)
+- Lock-Screen-Widgets zeigen einen Wert, höchstens eine Zusatzzeile oder Sparkline. Stil pro Widget unter „Widget bearbeiten“: Prägnant (großer Wert, Standard, weil die alte Schrift zu klein war) oder Minimal (kleine Schrift). (2026-12-13, Merlin)
+- Preis-Widgets haben eine Währung pro Widget (Standard: App-Währung) und eine abschaltbare 24h-Änderung. Die Änderung kommt für alle Währungen aus der USD-24h-Kurve, ohne neue Anfrage. (2026-12-13, Merlin)
 
 ## Daten und Technik
 - Datenquellen: mempool.space primär, Blockstream Esplora nur als Wallet-Fallback, CoinGecko nur als letzter Preis-Fallback und für die 24h-Kurve, eigenes Supabase für Verläufe und Widgets. (2026-12-06, Claude)
 - Währungen, die mempool.space nicht liefert, rechnet die App aus Live-USD mal FX-Verhältnis aus `price_history`. CoinGecko ist dafür zu unzuverlässig. (2026-06-24, Claude)
 - `price_history` kommt aus Bitstamp-Tagesschlusskursen in USD mal EZB-Kursen. Die Lizenz von Bitstamp für kommerzielle Weitergabe ist noch nicht bestätigt. (2026-06-23, Claude)
 - swift-secp256k1 muss auf 0.24.0 stehen, ältere Versionen bauen nicht mit Xcode 27.1. (2026-10-25, Claude)
+- Widget-Optionen (App Intents) im iOS-26-Simulator nur mit Team-signiertem Build testen: Ad-hoc-signiert lehnt linkd die Extension ab („requiresValidBundle“), die gewählte Option kommt nie an und das Widget zeigt den Standard. Auf Geräten und mit iOS-27-Simulatoren tritt das nicht auf. (2026-12-13, Claude)
 - Bewusst nicht gemacht: Umbenennung von `BitcoinWidgets` in `BitcoinInsight` (Bundle-ID und Keychain hängen daran) und Umstieg auf `@Observable`. (2026-12-06, Merlin)
 
 ## Verworfen (nicht erneut vorschlagen)

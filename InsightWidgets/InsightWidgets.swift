@@ -13,6 +13,9 @@ import SwiftUI
 
 extension Color {
     static let btcOrange = Color(red: 247 / 255, green: 147 / 255, blue: 26 / 255)
+    /// Semantic up/down for price moves and trend lines on home widgets.
+    static let widgetUp = Color(red: 0.30, green: 0.78, blue: 0.47)
+    static let widgetDown = Color(red: 0.90, green: 0.33, blue: 0.33)
 }
 
 // MARK: - Formatting helpers
@@ -22,12 +25,7 @@ enum WidgetFormat {
         value.formatted(.currency(code: currency).precision(.fractionLength(0)))
     }
 
-    /// "BTC/USD $150,000"
-    static func pair(_ value: Double, currency: String) -> String {
-        "BTC/\(currency.uppercased()) \(price(value, currency: currency))"
-    }
-
-    /// Compact price for tiny surfaces, e.g. 63873 → "63.9K". Covers up to T so
+    /// Compact price for tiny surfaces, e.g. 63873 → "64K". Covers up to T so
     /// high-magnitude currencies (IDR ≈ 1.1e9, KRW ≈ 9.6e7) don't overflow the M
     /// tier into a nonsensical "1122.6M".
     static func priceCompact(_ value: Double) -> String {
@@ -38,6 +36,33 @@ enum WidgetFormat {
         case 1_000...:             return decimal(value / 1_000, digits: 0) + "K"
         default:                   return String(Int(value))
         }
+    }
+
+    /// Compact price with the app's currency symbol (FiatCurrency.formatSymbol) on
+    /// the side the device locale puts it: "$64K" in en_US, "55K €" in de_DE.
+    /// nil when the currency has no symbol of its own (CHF, JPY, ...: formatSymbol
+    /// is the ISO code), so the caller can show the code on its own line instead.
+    static func priceCompactSymbol(_ value: Double, currency: String) -> String? {
+        let fiat = FiatCurrency.resolve(currency)
+        let symbol = fiat.formatSymbol
+        guard symbol != fiat.code else { return nil }
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .currency
+        formatter.currencySymbol = symbol
+        let sample = formatter.string(from: 1) ?? symbol
+        let compact = priceCompact(value)
+        if sample.hasPrefix(symbol) {
+            let spaced = sample.dropFirst(symbol.count).first?.isWhitespace ?? false
+            return symbol + (spaced ? "\u{00A0}" : "") + compact
+        }
+        let spaced = sample.dropLast(symbol.count).last?.isWhitespace ?? true
+        return compact + (spaced ? "\u{00A0}" : "") + symbol
+    }
+
+    /// 24h price change with a direction arrow, e.g. "▲ 1.2%" (locale-aware percent).
+    static func change(_ percent: Double) -> String {
+        let arrow = percent >= 0 ? "▲" : "▼"
+        return "\(arrow) " + (abs(percent) / 100).formatted(.percent.precision(.fractionLength(1)))
     }
 
     /// Decimal with fixed fraction digits in the device locale (1.5 in en_US, 1,5 in de_DE),
@@ -73,24 +98,13 @@ enum WidgetFormat {
 // MARK: - Derived data (halving + fees)
 
 extension NetworkSnapshot {
-    var blocksIntoEra: Int { BitcoinConsensus.blocksIntoEpoch(at: blockHeight) }
     var blocksUntilHalving: Int { BitcoinConsensus.blocksUntilHalving(at: blockHeight) }
     var halvingProgress: Double { BitcoinConsensus.halvingProgress(at: blockHeight) }
-
-    /// Rough ETA assuming 10 min/block.
-    var halvingETA: Date {
-        Date().addingTimeInterval(Double(blocksUntilHalving) * BitcoinConsensus.targetBlockSpacing)
-    }
 
     /// The fee tiers as mempool presents them (priority): low = 1h, high = next block.
     var feeLow: Int { feeHour }
     var feeMedium: Int { feeHalfHour }
     var feeHigh: Int { feeFast }
-
-    /// "L 1 · M 3 · H 4"
-    var feeSummary: String {
-        "L \(feeLow) · M \(feeMedium) · H \(feeHigh)"
-    }
 }
 
 // MARK: - Derived (market + supply)
@@ -115,52 +129,74 @@ struct StatsEntry: TimelineEntry {
     let snapshot: NetworkSnapshot?
     let currency: String
     let isPremium: Bool
-    let isStale: Bool
+    /// Price widgets: show the 24h change (a widget option, on by default).
+    var showChange = true
+    /// Lock screen look (a widget option, Bold by default).
+    var style: LockStyle = .bold
+
+    /// The 24h change to show, or nil when switched off or the series is missing.
+    func change(_ snapshot: NetworkSnapshot) -> Double? {
+        showChange ? snapshot.priceChange24h : nil
+    }
+}
+
+/// Fetch, cache and premium logic shared by the static widgets (Provider) and the
+/// configurable widgets (IntentStatsProvider), which add currency, the 24h change
+/// and the lock screen style.
+enum StatsTimeline {
+    static func placeholder() -> StatsEntry {
+        StatsEntry(date: Date(), snapshot: .preview, currency: "USD", isPremium: true)
+    }
+
+    static func snapshotEntry(currency: String, showChange: Bool = true, style: LockStyle = .bold,
+                              isPreview: Bool) -> StatsEntry {
+        StatsEntry(
+            date: Date(),
+            snapshot: AppGroupStore.loadCachedSnapshot() ?? .preview,
+            currency: currency,
+            isPremium: isPreview ? true : AppGroupStore.isPremium,
+            showChange: showChange,
+            style: style
+        )
+    }
+
+    static func timeline(currency: String, showChange: Bool = true,
+                         style: LockStyle = .bold) async -> Timeline<StatsEntry> {
+        guard AppGroupStore.isPremium else {
+            let entry = StatsEntry(date: Date(), snapshot: nil, currency: currency, isPremium: false)
+            return Timeline(entries: [entry], policy: .after(Date().addingTimeInterval(6 * 3600)))
+        }
+
+        var snapshot = AppGroupStore.loadCachedSnapshot()
+        do {
+            let fresh = try await NetworkClient.fetchSnapshot()
+            AppGroupStore.saveCachedSnapshot(fresh)
+            snapshot = fresh
+        } catch {
+            // keep the last good snapshot, never blank
+        }
+
+        let entry = StatsEntry(date: Date(), snapshot: snapshot, currency: currency,
+                               isPremium: true, showChange: showChange, style: style)
+        // Request a tight cadence; WidgetKit still throttles to ~15-60 min.
+        let next = Date().addingTimeInterval(snapshot == nil ? 2 * 60 : 5 * 60)
+        return Timeline(entries: [entry], policy: .after(next))
+    }
 }
 
 struct Provider: TimelineProvider {
     func placeholder(in context: Context) -> StatsEntry {
-        StatsEntry(date: Date(), snapshot: .preview, currency: "USD", isPremium: true, isStale: false)
+        StatsTimeline.placeholder()
     }
 
     func getSnapshot(in context: Context, completion: @escaping (StatsEntry) -> Void) {
-        let cached = AppGroupStore.loadCachedSnapshot()
-        completion(StatsEntry(
-            date: Date(),
-            snapshot: cached ?? .preview,
-            currency: AppGroupStore.preferredCurrency,
-            isPremium: context.isPreview ? true : AppGroupStore.isPremium,
-            isStale: false
-        ))
+        completion(StatsTimeline.snapshotEntry(currency: AppGroupStore.preferredCurrency,
+                                               isPreview: context.isPreview))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<StatsEntry>) -> Void) {
         Task {
-            let currency = AppGroupStore.preferredCurrency
-
-            guard AppGroupStore.isPremium else {
-                let entry = StatsEntry(date: Date(), snapshot: nil, currency: currency,
-                                       isPremium: false, isStale: false)
-                completion(Timeline(entries: [entry], policy: .after(Date().addingTimeInterval(6 * 3600))))
-                return
-            }
-
-            var snapshot = AppGroupStore.loadCachedSnapshot()
-            var isStale = (snapshot != nil)
-            do {
-                let fresh = try await NetworkClient.fetchSnapshot()
-                AppGroupStore.saveCachedSnapshot(fresh)
-                snapshot = fresh
-                isStale = false
-            } catch {
-                // keep last good snapshot (stale) — never blank
-            }
-
-            let entry = StatsEntry(date: Date(), snapshot: snapshot, currency: currency,
-                                   isPremium: true, isStale: isStale)
-            // Request a tight cadence; WidgetKit still throttles to ~15-60 min.
-            let next = Date().addingTimeInterval(snapshot == nil ? 2 * 60 : 5 * 60)
-            completion(Timeline(entries: [entry], policy: .after(next)))
+            completion(await StatsTimeline.timeline(currency: AppGroupStore.preferredCurrency))
         }
     }
 }
@@ -171,12 +207,12 @@ struct Provider: TimelineProvider {
 struct InsightWidgets: Widget {
     let kind = "InsightWidgets"
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: Provider()) { entry in
+        AppIntentConfiguration(kind: kind, intent: PriceWidgetIntent.self, provider: IntentStatsProvider<PriceWidgetIntent>()) { entry in
             PriceWidgetView(entry: entry)
                 .containerBackground(.fill.tertiary, for: .widget)
         }
         .configurationDisplayName("Bitcoin Price")
-        .description("Live BTC price, with block height and fees.")
+        .description("Live BTC price in the currency you choose, with the 24h change.")
         .supportedFamilies([
             .systemSmall, .systemMedium,
             .accessoryInline, .accessoryCircular, .accessoryRectangular
@@ -188,11 +224,11 @@ struct InsightWidgets: Widget {
 struct PriceChartWidget: Widget {
     let kind = "InsightPriceChart"
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: Provider()) { entry in
+        AppIntentConfiguration(kind: kind, intent: PriceWidgetIntent.self, provider: IntentStatsProvider<PriceWidgetIntent>()) { entry in
             PriceChartWidgetView(entry: entry)
                 .containerBackground(.fill.tertiary, for: .widget)
         }
-        .configurationDisplayName("Price · Chart")
+        .configurationDisplayName("Price Chart")
         .description("BTC price with a 24-hour trend line.")
         .supportedFamilies([.systemSmall, .accessoryRectangular])
     }
@@ -202,7 +238,7 @@ struct PriceChartWidget: Widget {
 struct NetworkWidget: Widget {
     let kind = "InsightNetwork"
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: Provider()) { entry in
+        AppIntentConfiguration(kind: kind, intent: StyleWidgetIntent.self, provider: IntentStatsProvider<StyleWidgetIntent>()) { entry in
             NetworkWidgetView(entry: entry)
                 .containerBackground(.fill.tertiary, for: .widget)
         }
@@ -216,7 +252,7 @@ struct NetworkWidget: Widget {
 struct HalvingWidget: Widget {
     let kind = "InsightHalving"
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: Provider()) { entry in
+        AppIntentConfiguration(kind: kind, intent: StyleWidgetIntent.self, provider: IntentStatsProvider<StyleWidgetIntent>()) { entry in
             HalvingWidgetView(entry: entry)
                 .containerBackground(.fill.tertiary, for: .widget)
         }
@@ -230,7 +266,7 @@ struct HalvingWidget: Widget {
 struct BlockHeightWidget: Widget {
     let kind = "InsightBlock"
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: Provider()) { entry in
+        AppIntentConfiguration(kind: kind, intent: StyleWidgetIntent.self, provider: IntentStatsProvider<StyleWidgetIntent>()) { entry in
             BlockWidgetView(entry: entry)
                 .containerBackground(.fill.tertiary, for: .widget)
         }
@@ -245,7 +281,7 @@ struct BlockHeightWidget: Widget {
 struct MoscowWidget: Widget {
     let kind = "InsightMoscow"
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: Provider()) { entry in
+        AppIntentConfiguration(kind: kind, intent: StyleWidgetIntent.self, provider: IntentStatsProvider<StyleWidgetIntent>()) { entry in
             MoscowWidgetView(entry: entry).containerBackground(.fill.tertiary, for: .widget)
         }
         .configurationDisplayName("Moscow Time")
@@ -257,7 +293,7 @@ struct MoscowWidget: Widget {
 struct FeesWidget: Widget {
     let kind = "InsightFees"
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: Provider()) { entry in
+        AppIntentConfiguration(kind: kind, intent: StyleWidgetIntent.self, provider: IntentStatsProvider<StyleWidgetIntent>()) { entry in
             FeesWidgetView(entry: entry).containerBackground(.fill.tertiary, for: .widget)
         }
         .configurationDisplayName("Fees")
@@ -269,7 +305,7 @@ struct FeesWidget: Widget {
 struct HashrateWidget: Widget {
     let kind = "InsightHashrate"
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: Provider()) { entry in
+        AppIntentConfiguration(kind: kind, intent: StyleWidgetIntent.self, provider: IntentStatsProvider<StyleWidgetIntent>()) { entry in
             HashrateWidgetView(entry: entry).containerBackground(.fill.tertiary, for: .widget)
         }
         .configurationDisplayName("Hashrate")
@@ -281,7 +317,7 @@ struct HashrateWidget: Widget {
 struct MempoolWidget: Widget {
     let kind = "InsightMempool"
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: Provider()) { entry in
+        AppIntentConfiguration(kind: kind, intent: StyleWidgetIntent.self, provider: IntentStatsProvider<StyleWidgetIntent>()) { entry in
             MempoolWidgetView(entry: entry).containerBackground(.fill.tertiary, for: .widget)
         }
         .configurationDisplayName("Mempool")
@@ -293,7 +329,7 @@ struct MempoolWidget: Widget {
 struct SupplyWidget: Widget {
     let kind = "InsightSupply"
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: Provider()) { entry in
+        AppIntentConfiguration(kind: kind, intent: StyleWidgetIntent.self, provider: IntentStatsProvider<StyleWidgetIntent>()) { entry in
             SupplyWidgetView(entry: entry).containerBackground(.fill.tertiary, for: .widget)
         }
         .configurationDisplayName("Circulating Supply")
@@ -357,36 +393,36 @@ struct OverviewWidget: Widget {
 #Preview("Price", as: .systemSmall) {
     InsightWidgets()
 } timeline: {
-    StatsEntry(date: .now, snapshot: .preview, currency: "USD", isPremium: true, isStale: false)
+    StatsEntry(date: .now, snapshot: .preview, currency: "USD", isPremium: true)
 }
 
 #Preview("Network", as: .systemMedium) {
     NetworkWidget()
 } timeline: {
-    StatsEntry(date: .now, snapshot: .preview, currency: "USD", isPremium: true, isStale: false)
+    StatsEntry(date: .now, snapshot: .preview, currency: "USD", isPremium: true)
 }
 
 // Lock-screen widgets with the text-left / monochrome-sparkline-right layout.
 #Preview("Mempool Lock", as: .accessoryRectangular) {
     MempoolWidget()
 } timeline: {
-    StatsEntry(date: .now, snapshot: .preview, currency: "USD", isPremium: true, isStale: false)
+    StatsEntry(date: .now, snapshot: .preview, currency: "USD", isPremium: true)
 }
 
 #Preview("Hashrate Lock", as: .accessoryRectangular) {
     HashrateWidget()
 } timeline: {
-    StatsEntry(date: .now, snapshot: .preview, currency: "USD", isPremium: true, isStale: false)
+    StatsEntry(date: .now, snapshot: .preview, currency: "USD", isPremium: true)
 }
 
 #Preview("Price Chart Lock", as: .accessoryRectangular) {
     PriceChartWidget()
 } timeline: {
-    StatsEntry(date: .now, snapshot: .preview, currency: "USD", isPremium: true, isStale: false)
+    StatsEntry(date: .now, snapshot: .preview, currency: "USD", isPremium: true)
 }
 
 #Preview("Price Chart Home", as: .systemSmall) {
     PriceChartWidget()
 } timeline: {
-    StatsEntry(date: .now, snapshot: .preview, currency: "USD", isPremium: true, isStale: false)
+    StatsEntry(date: .now, snapshot: .preview, currency: "USD", isPremium: true)
 }
